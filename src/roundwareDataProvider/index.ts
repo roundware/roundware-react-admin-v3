@@ -261,13 +261,6 @@ export class RoundwareDataProvider implements DataProvider {
       }
       json = this.normalizeApiResponse(json);
 
-      /** filter events by project_id client side */
-      if (resource == 'events') {
-        const sessions = this.getResource('sessions');
-
-        json = json.filter((e) => sessions?.some((s) => s.id == e.session_id));
-      }
-
       /** save in cache */
       this.setResourse(resource, json, params.filter.project_id);
       this.fetchedAt.set(this.freshKey(resource, params.filter.project_id), Date.now());
