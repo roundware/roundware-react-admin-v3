@@ -3,6 +3,7 @@ import React from "react";
 import {
   BooleanField,
   BooleanInput,
+  ChipField,
   Create,
   Datagrid,
   Edit,
@@ -15,11 +16,24 @@ import {
   useRecordContext,
   SelectInput,
   RaRecord,
+  ReferenceArrayField,
+  SingleFieldList,
 } from "react-admin";
 import { useProjects } from "../context/ProjectsContext";
 import CopyResourceButton from "./common/CopyResource";
 import FormToolbar from "./common/FormToolbar";
 import RangeSlider from "./common/RangeSlider";
+import TagIdSelector from "./common/TagIdSelector";
+
+/** A track can play only contributions with certain tags (server docs/002). */
+const TagFiltersInput = () => (
+  <TagIdSelector
+    source="tag_filters"
+    multiple
+    label="Only play contributions tagged"
+    helperText="Leave empty to play everything listeners hear. With tags, this track plays only contributions that have at least one of them."
+  />
+);
 
 export const AudioTrackList = (): JSX.Element => {
   return (
@@ -27,6 +41,7 @@ export const AudioTrackList = (): JSX.Element => {
       <Datagrid rowClick="edit">
         <TextField source="id" />
         <BooleanField source="is_active" label="Active" />
+        <TagFiltersField source="tag_filters" label="Plays only" sortable={false} />
         <RangeDisplay source="volume" label="Volume" />
         <RangeDisplay source="duration" label="Duration" />
         <RangeDisplay source="dead_air" label="Dead Air" />
@@ -44,6 +59,19 @@ export const AudioTrackList = (): JSX.Element => {
         <CopyResourceButton />
       </Datagrid>
     </List>
+  );
+};
+
+/** The track's tag filters, or "Everything" without any. */
+const TagFiltersField = (_props: FieldProps) => {
+  const record = useRecordContext();
+  if (!record?.tag_filters?.length) return <Typography>Everything</Typography>;
+  return (
+    <ReferenceArrayField reference="tags" source="tag_filters">
+      <SingleFieldList linkType={false}>
+        <ChipField source="value" />
+      </SingleFieldList>
+    </ReferenceArrayField>
   );
 };
 
@@ -67,6 +95,7 @@ export const AudioTrackEdit = (): JSX.Element => {
       <SimpleForm warnWhenUnsavedChanges>
         <TextInput source="id" required disabled />
         <BooleanInput source="is_active" label="Active" />
+        <TagFiltersInput />
         <RangeSlider
           minField="min_volume"
           maxField="max_volume"
@@ -152,6 +181,7 @@ export const AudioTrackCreate = (): JSX.Element => {
     <Create redirect="list" transform={transform}>
       <SimpleForm warnWhenUnsavedChanges toolbar={<FormToolbar />}>
         <BooleanInput source="is_active" label="Active" defaultValue={true} />
+        <TagFiltersInput />
         <RangeSlider
           minField="min_volume"
           maxField="max_volume"

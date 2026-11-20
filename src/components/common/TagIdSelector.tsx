@@ -9,6 +9,7 @@ interface Props {
   source: string;
   label?: string;
   multiple?: boolean;
+  helperText?: string;
 }
 
 const options = {
@@ -25,7 +26,7 @@ const options = {
 type TagWithCategory = Exclude<ITag, "tag_category_id"> & {
   category_name: string;
 };
-const TagIdSelector = ({ label, source, multiple }: Props): JSX.Element => {
+const TagIdSelector = ({ label, source, multiple, helperText }: Props): JSX.Element => {
   const [loading, setLoading] = useState(true);
   const [tags, setTags] = useState<TagWithCategory[]>([]);
   const dataProvider = useDataProvider();
@@ -88,6 +89,7 @@ const TagIdSelector = ({ label, source, multiple }: Props): JSX.Element => {
           {...params}
           fullWidth
           label={label}
+          helperText={helperText}
           placeholder="Type to filter tags"
           variant="filled"
         />
