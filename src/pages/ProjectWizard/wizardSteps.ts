@@ -7,7 +7,7 @@
 // for the wizard, so changing them hides or brings back steps; nothing
 // entered in a hidden step is lost, and the author stays on the step they're
 // on.
-import { WIZARD_STEPS, WizardState, WizardStepId } from "./types";
+import { WIZARD_STEPS, WizardState, WizardStepId, WizardUIGroup } from "./types";
 import { getTemplate } from "./templates";
 
 export const listens = (s: WizardState): boolean => s.project.listen_enabled;
@@ -63,3 +63,8 @@ export function shownStep(s: WizardState): WizardStepId {
   }
   return "template";
 }
+
+/** A menu's name, for the team only. The wizard doesn't ask for it: it's
+ *  the template's, else its category's. */
+export const groupName = (s: WizardState, g: WizardUIGroup): string =>
+  g.name.trim() || s.categories.find((c) => c.tempId === g.categoryTempId)?.name.trim() || "Menu";

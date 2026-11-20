@@ -577,9 +577,11 @@ export class RoundwareDataProvider implements DataProvider {
     this.checkProjectAccess(project_id);
 
     params.data.project_id = this.currentProjectId;
-    const needsFormData = Object.values(params?.data)?.some(
-      (v) => v instanceof File || v instanceof Blob
-    );
+    // POST /assets/ takes only a form (it carries the file). A contribution
+    // sent without one went as JSON and was refused for a missing project.
+    const needsFormData =
+      resource === 'assets' ||
+      Object.values(params?.data)?.some((v) => v instanceof File || v instanceof Blob);
     if (needsFormData) {
       params.data = this.getFormData(params.data as RaRecord) as any;
     }

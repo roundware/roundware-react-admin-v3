@@ -2,7 +2,7 @@
 // Project Setup Wizard — Per-step validation
 // ---------------------------------------------------------------------------
 import { WizardState, WizardStepId } from "./types";
-import { isLooping, listens, menuModes, speaks, visibleSteps } from "./wizardSteps";
+import { groupName, isLooping, listens, menuModes, speaks, visibleSteps } from "./wizardSteps";
 
 export interface ValidationResult {
   valid: boolean;
@@ -123,13 +123,9 @@ function validateUIBuilder(state: WizardState): ValidationResult {
   // Only the tabs this project has: a hidden one's menus aren't created.
   const modes = menuModes(state) as string[];
   for (const group of state.uiGroups.filter((g) => modes.includes(g.ui_mode))) {
-    if (!group.name.trim()) {
-      errors.push("All UI groups must have a name.");
-      break;
-    }
     if (group.tagTempIds.length === 0) {
       const where = group.ui_mode === "listen" ? "Listen" : "Speak";
-      errors.push(`"${group.name}" in the ${where} tab has no tags assigned.`);
+      errors.push(`"${groupName(state, group)}" in the ${where} tab has no tags assigned.`);
     }
   }
 
@@ -149,7 +145,7 @@ function validateSpeakers(state: WizardState): ValidationResult {
 
   for (const spk of state.speakers) {
     if (!spk.code.trim()) {
-      errors.push("All speakers must have a code.");
+      errors.push("All speakers must have a name.");
       break;
     }
   }

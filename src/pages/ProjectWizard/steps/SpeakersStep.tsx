@@ -118,7 +118,7 @@ const SpeakersStep: React.FC<SpeakersStepProps> = ({ state, dispatch }) => {
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, sm: 4 }}>
                     <TextField
-                      label="Code"
+                      label="Name"
                       value={spk.code}
                       onChange={(e) =>
                         dispatch({
@@ -131,7 +131,7 @@ const SpeakersStep: React.FC<SpeakersStepProps> = ({ state, dispatch }) => {
                       size="small"
                       required
                       inputProps={{ maxLength: 10 }}
-                      helperText="Short identifier (max 10 chars)"
+                      helperText="For you to tell speakers apart (up to 10 characters). Listeners don't see it."
                     />
                   </Grid>
 

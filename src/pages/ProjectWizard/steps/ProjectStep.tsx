@@ -175,10 +175,10 @@ const ProjectStep: React.FC<ProjectStepProps> = ({ state, dispatch }) => {
           <ActivitiesPanel state={state} dispatch={dispatch} />
         </Grid>
 
-        {/* Key Settings — each only where it applies */}
+        {/* Recording and listening — each only where it applies */}
         <Grid size={{ xs: 12 }}>
           <Typography variant="subtitle2" gutterBottom>
-            Key Settings
+            Recording and listening
           </Typography>
           <Grid container spacing={2}>
             {speaking && (
@@ -217,18 +217,18 @@ const ProjectStep: React.FC<ProjectStepProps> = ({ state, dispatch }) => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControlLabel
                   control={
+                    // Ticked means review: auto_submit off. Worded the other
+                    // way round ("Publish new recordings at once") it needed
+                    // a note to explain it (tester, 2026-11-16).
                     <Checkbox
-                      checked={project.auto_submit}
+                      checked={!project.auto_submit}
                       onChange={(e) =>
-                        update({ auto_submit: e.target.checked })
+                        update({ auto_submit: !e.target.checked })
                       }
                     />
                   }
-                  label="Publish new recordings at once"
+                  label="Review each recording before anyone hears it"
                 />
-                <Typography variant="caption" color="text.secondary" display="block" sx={{ ml: 4, mt: -0.5 }}>
-                  Off, each waits for your review before anyone hears it.
-                </Typography>
               </Grid>
             )}
           </Grid>

@@ -14,7 +14,6 @@ import {
 } from "react-admin";
 import { useProjects } from "../../context/ProjectsContext";
 import AudioOptions from "../common/AudioOptions";
-import AssetShape from "./AssetShape";
 
 const AssetCreate = (): JSX.Element => {
   const { selectedProject } = useProjects();
@@ -26,7 +25,8 @@ const AssetCreate = (): JSX.Element => {
       if (data.file?.rawFile) {
         data.file = data.file.rawFile;
       }
-      data.session_id = 1;
+      // No session: an author's upload isn't a participant's visit. This
+      // used to send session 1, another project's.
       data.project_id = selectedProject?.id;
 
       // Convert tag_ids array to comma-separated string for multipart form
@@ -48,7 +48,7 @@ const AssetCreate = (): JSX.Element => {
 
   return (
     <Create
-      title="Create an asset"
+      title="Add a contribution"
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       transform={transform}
@@ -70,13 +70,13 @@ const AssetCreate = (): JSX.Element => {
           defaultValue="audio"
         />
         <AudioOptions />
+        {/* No shape here: it's drawn on the saved contribution's page, which
+            saves it to the contribution. Here the drawing tool crashed the
+            page (2026-11-19). */}
         <LocationSelector
-      allowEmpty
+          allowEmpty
           fieldNames={{ latitude: `latitude`, longitude: `longitude` }}
-        >
-          {/* @ts-expect-error AssetShape used as display-only */}
-          <AssetShape />
-        </LocationSelector>
+        />
         <TextInput multiline source="description" fullWidth minRows={2} />
         <BooleanInput source="submitted" />
 

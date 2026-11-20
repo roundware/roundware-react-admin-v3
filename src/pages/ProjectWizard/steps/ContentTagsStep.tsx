@@ -70,6 +70,9 @@ const ContentTagsStep: React.FC<ContentTagsStepProps> = ({ state, dispatch }) =>
         <br />
         <strong>Note:</strong> Tag categories are shared across all projects in
         your organization. Tags themselves belong to this project.
+        <br />
+        You can change the order participants see them in later, in Filters
+        &amp; Menus.
       </StepInstruction>
 
       {categories.length === 0 && (

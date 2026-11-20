@@ -6,9 +6,7 @@ import {
   Box,
   Card,
   CardContent,
-  Checkbox,
   Chip,
-  FormControlLabel,
   Grid,
   MenuItem,
   Button,
@@ -35,9 +33,9 @@ const UI_MODES = [
 ];
 
 const SELECT_TYPES = [
-  { value: "single", label: "Single Select" },
-  { value: "multi", label: "Multi Select" },
-  { value: "min_one", label: "At Least One" },
+  { value: "single", label: "One tag" },
+  { value: "multi", label: "Any number of tags" },
+  { value: "min_one", label: "At least one tag" },
 ];
 
 const UIBuilderStep: React.FC<UIBuilderStepProps> = ({ state, dispatch }) => {
@@ -117,9 +115,11 @@ const UIBuilderStep: React.FC<UIBuilderStepProps> = ({ state, dispatch }) => {
       <StepInstruction title="Filters & Menus">
         {modes.length > 1 ? (
           <>
-            Choose which categories and tags to present to your participants, both
-            when they submit a recording (<strong>Speak</strong>) and when they
-            listen to the audio stream (<strong>Listen</strong>).
+            Each category below becomes a filter on the listening screen
+            (<strong>Listen</strong>) or a question on the recording screen
+            (<strong>Speak</strong>). Choose which categories and tags to offer
+            listeners as filters, and which to ask participants about their
+            recording.
             <br />
             Usually you want both, but not always — a project might collect more
             about a contribution than is worth exposing as a filter.
@@ -228,28 +228,12 @@ const UIBuilderStep: React.FC<UIBuilderStepProps> = ({ state, dispatch }) => {
               </Typography>
 
               <Grid container spacing={2}>
-                {/* Group Name */}
-                <Grid size={{ xs: 12, sm: 6 }}>
+                {/* No name field: a menu's name is for the team only and
+                    defaults to its category's (groupName). Nor "Active":
+                    a category not offered here is left out above. */}
+                <Grid size={{ xs: 12, sm: 8 }}>
                   <TextField
-                    label="UI Group Name"
-                    value={group.name}
-                    onChange={(e) =>
-                      dispatch({
-                        type: "UPDATE_UI_GROUP",
-                        tempId: group.tempId,
-                        patch: { name: e.target.value },
-                      })
-                    }
-                    fullWidth
-                    size="small"
-                    required
-                  />
-                </Grid>
-
-                {/* Header Text */}
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    label="Header Text"
+                    label={mode === "listen" ? "Heading listeners see" : "Question participants see"}
                     value={group.header_text}
                     onChange={(e) =>
                       dispatch({
@@ -262,17 +246,15 @@ const UIBuilderStep: React.FC<UIBuilderStepProps> = ({ state, dispatch }) => {
                     size="small"
                     helperText={
                       mode === "listen"
-                        ? "Filter label shown to listeners (e.g. 'Filter by mood')"
-                        : "Question asked when tagging an upload (e.g. 'What kind of sound?')"
+                        ? "For example, “Filter by mood”"
+                        : "For example, “What kind of sound is this?”"
                     }
                   />
                 </Grid>
 
-
-                {/* Select Type */}
-                <Grid size={{ xs: 6, sm: 6 }}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                   <TextField
-                    label="Selection Type"
+                    label={mode === "listen" ? "Listeners can choose" : "Participants can choose"}
                     select
                     value={group.select_type}
                     onChange={(e) =>
@@ -291,26 +273,6 @@ const UIBuilderStep: React.FC<UIBuilderStepProps> = ({ state, dispatch }) => {
                       </MenuItem>
                     ))}
                   </TextField>
-                </Grid>
-
-                {/* Active */}
-                <Grid size={{ xs: 6, sm: 6 }}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={group.is_active}
-                        onChange={(e) =>
-                          dispatch({
-                            type: "UPDATE_UI_GROUP",
-                            tempId: group.tempId,
-                            patch: { is_active: e.target.checked },
-                          })
-                        }
-                        size="small"
-                      />
-                    }
-                    label="Active"
-                  />
                 </Grid>
 
                 {/* Tag Selection */}

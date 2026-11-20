@@ -33,7 +33,9 @@ export const NoContributions = () => {
       {canEdit && (
         <>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            They arrive as people take part. You can also add one here, or bulk upload many at once.
+            Contributions are the recordings, photos and text your project plays. They arrive as
+            people take part, and you can add your own: one at a time here, or many at once with bulk
+            upload.
           </Typography>
           <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 2 }}>
             <CreateButton variant="contained" />

@@ -5,7 +5,7 @@ const soundwalk: WizardTemplate = {
   active: true,
   name: "Sound Walk",
   description:
-    "Outdoor, geo-enabled project for guided audio walks. Participants contribute and listen to sounds tied to specific locations along a walking route.",
+    "Listeners walk a route and hear the recordings around them, using their phone's location. Participants add sounds tied to places along the way.",
   icon: "DirectionsWalk",
   project: {
     listen_enabled: true,
@@ -44,11 +44,11 @@ const soundwalk: WizardTemplate = {
     max_dead_air: 8.0,
   },
   categories: [
-    { name: "Sound Type", data: "" },
+    { name: "Kind of Sound", data: "" },
     { name: "Mood", data: "" },
   ],
   tags: [
-    // Sound Type tags (categoryIndex 0)
+    // Kind of Sound tags (categoryIndex 0)
     { value: "Nature", description: "Nature", filter: "", data: "", categoryIndex: 0 },
     { value: "Urban", description: "City", filter: "", data: "", categoryIndex: 0 },
     { value: "Music", description: "Music", filter: "", data: "", categoryIndex: 0 },
@@ -61,7 +61,7 @@ const soundwalk: WizardTemplate = {
   ],
   uiGroups: [
     {
-      name: "Sound Type",
+      name: "Kind of Sound",
       header_text: "What kind of sound is this?",
       ui_mode: "speak",
       select_type: "single",
@@ -79,7 +79,7 @@ const soundwalk: WizardTemplate = {
       tagIndices: [4, 5, 6, 7],
     },
     {
-      name: "Sound Type",
+      name: "Kind of Sound",
       header_text: "Show me these sounds",
       ui_mode: "listen",
       select_type: "multi",

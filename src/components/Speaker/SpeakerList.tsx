@@ -166,7 +166,7 @@ const SpeakerList = (): JSX.Element => {
             filters={[
               <TextInput
                 key="contains_code"
-                label="Speaker Code"
+                label="Speaker name"
                 source="contains_code"
               />,
               <DateTimeInput
@@ -210,7 +210,7 @@ const SpeakerList = (): JSX.Element => {
 
               <TextField source='id' />
               <BooleanField source='is_active' label='Active' />
-              <TextField source='code' />
+              <TextField source='code' label='Name' />
               {/* Plays everywhere, with no area (server docs/027). */}
               <FunctionField
                 label='Where'

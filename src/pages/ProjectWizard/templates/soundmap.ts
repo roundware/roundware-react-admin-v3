@@ -5,7 +5,7 @@ const soundmap: WizardTemplate = {
   active: true,
   name: "Sound Map",
   description:
-    "Community sound mapping project where participants contribute geo-tagged audio recordings to build a collective sonic portrait of a place.",
+    "Listeners explore a map from anywhere, with photos and text alongside the sound. Participants add recordings pinned to places, building a collective portrait of an area.",
   icon: "Map",
   project: {
     listen_enabled: true,
@@ -48,11 +48,11 @@ const soundmap: WizardTemplate = {
     max_dead_air: 5.0,
   },
   categories: [
-    { name: "Sound Type", data: "" },
+    { name: "Kind of Sound", data: "" },
     { name: "Location Type", data: "" },
   ],
   tags: [
-    // Sound Type tags (categoryIndex 0)
+    // Kind of Sound tags (categoryIndex 0)
     { value: "Nature", description: "Nature", filter: "", data: "", categoryIndex: 0 },
     { value: "Human", description: "People", filter: "", data: "", categoryIndex: 0 },
     { value: "Mechanical", description: "Machines", filter: "", data: "", categoryIndex: 0 },
@@ -67,7 +67,7 @@ const soundmap: WizardTemplate = {
   ],
   uiGroups: [
     {
-      name: "Sound Type",
+      name: "Kind of Sound",
       header_text: "What type of sound is this?",
       ui_mode: "speak",
       select_type: "single",
@@ -85,7 +85,7 @@ const soundmap: WizardTemplate = {
       tagIndices: [5, 6, 7, 8, 9],
     },
     {
-      name: "Sound Type",
+      name: "Kind of Sound",
       header_text: "Show me these sounds",
       ui_mode: "listen",
       select_type: "multi",

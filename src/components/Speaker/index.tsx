@@ -183,7 +183,8 @@ export const SpeakerEdit = (): JSX.Element => {
         <AgreementField resource='speakers' />
         <BooleanInput source='is_active' fullWidth />
         <GlobalInput />
-        <TextInput source='code' fullWidth validate={maxLength(10)} />
+        {/* 'code' in the API: a speaker's name, for the team only. */}
+        <TextInput source='code' label='Name' helperText="For you to tell speakers apart (up to 10 characters). Listeners don't see it." fullWidth validate={maxLength(10)} />
         <SpeakerAudioControls />
         <FileDownloadButton source='uri' />
         <TextInput source='uri' fullWidth />
@@ -372,7 +373,7 @@ export const SpeakerCreate = (): JSX.Element => {
         {/* defaultValue: defaultChecked did nothing, so the box started
             off and a speaker made here was saved inactive unless ticked. */}
         <BooleanInput source='is_active' fullWidth defaultValue={true} />
-        <TextInput source='code' validate={maxLength(10)} fullWidth required />
+        <TextInput source='code' label='Name' helperText="For you to tell speakers apart (up to 10 characters). Listeners don't see it." validate={maxLength(10)} fullWidth required />
         <GlobalInput />
 
         <WhenLocal>

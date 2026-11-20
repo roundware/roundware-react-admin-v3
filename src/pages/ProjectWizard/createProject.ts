@@ -4,7 +4,7 @@
 import { apiFetcher } from "../../roundwareDataProvider/tokenAuthProvider";
 import { CreationStep, TempId, WizardState } from "./types";
 import { getTemplate } from "./templates";
-import { stepApplies } from "./wizardSteps";
+import { groupName, stepApplies } from "./wizardSteps";
 import { embedOptionsFor } from "../Publish/RecorderOptions";
 
 type ProgressCallback = (steps: CreationStep[]) => void;
@@ -197,7 +197,7 @@ export async function executeCreation(
       const group = uiGroups[i];
       const { json } = await post("/uigroups/", {
         project_id: projectId,
-        name: group.name,
+        name: groupName(state, group),
         tag_category_id: catIdMap[group.categoryTempId],
         ui_mode: group.ui_mode,
         select_type: group.select_type,
