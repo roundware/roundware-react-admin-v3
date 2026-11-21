@@ -21,6 +21,8 @@ export interface PlanData {
   allows_custom_domain?: boolean;
   /** Custom CSS in Look & Feel (server docs/029). */
   allows_custom_css?: boolean;
+  /** Projects can turn off the "Made with Roundware" link (server docs/038). */
+  allows_hiding_credit?: boolean;
 }
 
 export interface LimitUsage {
@@ -91,6 +93,7 @@ export function planFeatures(p: PlanData): string[] {
     p.max_members === UNLIMITED ? "Unlimited team members" : plural(p.max_members, "team member"),
     ...(p.allows_custom_domain ? ["A custom URL for each project"] : []),
     ...(p.allows_custom_css ? ["Custom CSS"] : []),
+    ...(p.allows_hiding_credit ? ['Turn off "Made with Roundware"'] : []),
   ];
 }
 

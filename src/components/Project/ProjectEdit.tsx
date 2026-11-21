@@ -5,7 +5,7 @@ import LocationSelector from "components/common/LocationSelector";
 import TranslatableField from "components/common/TranslatableField";
 import { useProjects } from "context/ProjectsContext";
 import { useSpeakers } from "context/SpeakersContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     BooleanInput,
     Edit,
@@ -30,6 +30,7 @@ import { buildLocalizationsPayload } from "../../utils";
 import AdvancedConfigInput from "./AdvancedConfigInput";
 import DeleteProjectDialog from "./DeleteProjectDialog";
 import TermsTemplate from "components/common/TermsTemplate";
+import { fetchUsage } from "../../utilities/plans";
 
 const PROJECT_LOC_FIELD_MAP: Record<string, string> = {
   description_loc_admin: "description",
@@ -408,6 +409,8 @@ const ProjectEdit = (): JSX.Element => {
           />
         </CardBox>
 
+        <CreditCard />
+
         <AdvancedConfigInput />
       </SimpleForm>
       <DeleteProjectSection />
@@ -461,3 +464,33 @@ function OpenAttachmentTagInput() {
     />
   );
 }
+
+/** The small "Made with Roundware" link in the web app and the embed
+ *  (server docs/038): on by default; a paid plan can turn it off. Takes
+ *  effect at once on both sites, with no need to update the live site. */
+const CreditCard = () => {
+  // Null: no plans on this server (self-hosted), so it can be turned off.
+  const [canHide, setCanHide] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetchUsage()
+      .then((u) => setCanHide(u.plan === null || !!u.plan.allows_hiding_credit))
+      .catch(() => setCanHide(true));
+  }, []);
+  const shown = useWatch({ name: "show_roundware_credit" });
+  // Hidden before a downgrade: the sites show it again; say so.
+  const helperText = canHide
+    ? "A small link to roundware.app at the bottom of the home screen, the info panel, share pages and the embedded recorder."
+    : shown === false
+    ? "Your plan doesn't include turning it off, so it's showing again. Paid plans can turn it off."
+    : "A small link to roundware.app at the bottom of the home screen, the info panel, share pages and the embedded recorder. Paid plans can turn it off.";
+  return (
+    <CardBox title="Roundware credit">
+      <BooleanInput
+        source="show_roundware_credit"
+        label='Show "Made with Roundware"'
+        disabled={canHide !== true}
+        helperText={helperText}
+      />
+    </CardBox>
+  );
+};
