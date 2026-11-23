@@ -1,5 +1,5 @@
 import { Hearing, RecordVoiceOver, WatchLater } from "@mui/icons-material";
-import { CircularProgress, Grid } from "@mui/material";
+import { Box, CircularProgress, Grid } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import AssetMediaTypesChart from "components/charts/AssetMediaTypesChart";
 import AssetsChart from "components/charts/AssetsChart";
@@ -26,6 +26,16 @@ const DashboardContent = () => {
       ),
     enabled: !!projectId,
   });
+
+  // Every recording, submitted or not: a project that reviews each one, or
+  // only collects them (a podcast's listener feedback), has few submitted.
+  const allAssetsCountQuery = useQuery({
+    queryKey: ["allAssetsCount", projectId],
+    queryFn: () => apiFetcher(`/assets/count/?project_id=${projectId}`),
+    enabled: !!projectId,
+  });
+  const countOf = (q: { data?: { json?: unknown } }) =>
+    ((q.data?.json as { count?: number } | undefined)?.count ?? 0).toLocaleString();
 
   const listenEventsCountQuery = useQuery({
     queryKey: ["listeneventsCount", projectId],
@@ -77,7 +87,7 @@ const DashboardContent = () => {
                 icon={RecordVoiceOver}
                 title="Recordings"
                 subtitle={
-                  assetsCountQuery.isLoading ? (
+                  assetsCountQuery.isLoading || allAssetsCountQuery.isLoading ? (
                     <CircularProgress
                       size={20}
                       sx={{
@@ -85,15 +95,22 @@ const DashboardContent = () => {
                       }}
                     />
                   ) : (
-                    (
-                      assetsCountQuery.data?.json as unknown as {
-                        count: number;
-                      }
-                    )?.count?.toLocaleString() || `0`
+                    // Submitted, then the total, smaller: the card stays
+                    // the size of the others.
+                    <>
+                      {countOf(assetsCountQuery)}
+                      <Box
+                        component="span"
+                        sx={{ fontSize: "0.6em", color: "text.secondary", whiteSpace: "nowrap" }}
+                      >
+                        {" / "}
+                        {countOf(allAssetsCountQuery)}
+                      </Box>
+                    </>
                   )
                 }
                 to={ResourceList.includes(`assets`) && "assets"}
-                helperText={`Total`}
+                helperText={`Submitted / total`}
               />
             </Grid>
 
