@@ -47,8 +47,9 @@ import { StateName } from "./speakerStates";
  * a twin of the app's copy) and the web app's built-in style (vendored as
  * webAppMapStyle.json), so what an author arranges here is what participants
  * see. All are ordinary project config — `map.speakerDisplay`,
- * `map.speakerStateStyles`, `map.mapOverlay`, `map.listenMapOverlayDisplay`
- * and `map.googleMapsStyle` in ui_config_json —
+ * `map.speakerStateStyles`, `map.mapOverlay`, `map.listenMapOverlayDisplay`,
+ * `map.googleMapsStyle` and the contribution markers' `map.assetMarkerSize`,
+ * `map.assetMarkerAnchor` and `map.clusterShowCount` in ui_config_json —
  * so the Advanced configuration panel shows the same values.
  *
  * It saves as you go, like the rest of the page, a moment after the last
@@ -99,6 +100,22 @@ const SPEAKER_DISPLAYS: { value: SpeakerDisplay; label: string; help: string }[]
   { value: "none", label: "Hidden", help: "Speakers play, but aren't drawn." },
 ];
 const DEFAULT_SPEAKER_DISPLAY: SpeakerDisplay = DEFAULT_MAP.speakerDisplay ?? "polygons";
+
+// Contributions: the project's own marker and cluster images (branding files,
+// server docs/041), and how the app draws them. Only what differs from the
+// app's defaults is stored.
+type MarkerAnchor = "center" | "bottom";
+interface MarkerConfig {
+  assetMarkerSize: number;
+  assetMarkerAnchor: MarkerAnchor;
+  clusterShowCount: boolean;
+}
+const DEFAULT_MARKERS: MarkerConfig = {
+  assetMarkerSize: DEFAULT_MAP.assetMarkerSize ?? 40,
+  assetMarkerAnchor: DEFAULT_MAP.assetMarkerAnchor ?? "center",
+  clusterShowCount: DEFAULT_MAP.clusterShowCount ?? true,
+};
+const MARKER_SLOTS = ["marker_image", "marker_playing_image", "cluster_images"];
 
 /** Parse the style box. Empty means "use the built-in". */
 const parseStyle = (
@@ -151,6 +168,8 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
   // The project's own speaker state styles (only what differs from the
   // app's), and the state the map draws every speaker in.
   const [stateOverrides, setStateOverrides] = useState<StateOverrides>({});
+  const [markers, setMarkers] = useState<MarkerConfig>(DEFAULT_MARKERS);
+  const [hasMarkerImages, setHasMarkerImages] = useState(false);
   const [previewState, setPreviewState] = useState<StateName>("idle");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -166,6 +185,7 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
     overlay: OverlayConfig;
     styleText: string;
     stateOverrides: StateOverrides;
+    markers: MarkerConfig;
   } | null>(null);
 
   const applySaved = useCallback(
@@ -182,6 +202,7 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
       setOpacity(s.overlay.opacity);
       setStyleText(s.styleText);
       setStateOverrides(s.stateOverrides);
+      setMarkers(s.markers);
       setDirty(false);
     },
     [projectCenter]
@@ -202,6 +223,7 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
         // The app plays and draws active speakers only.
         setSpeakers(rows.filter((s) => s.is_active !== false));
         setSpeakerImageUrl(branding.files?.speaker_image?.urls?.[0] ?? null);
+        setHasMarkerImages(MARKER_SLOTS.some((k) => branding.files?.[k]?.urls?.length));
         const overlay: OverlayConfig = { ...DEFAULT_OVERLAY, ...(map.mapOverlay ?? {}) };
         const saved = {
           speakerDisplay: (map.speakerDisplay ?? DEFAULT_SPEAKER_DISPLAY) as SpeakerDisplay,
@@ -211,6 +233,11 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
             ? JSON.stringify(map.googleMapsStyle, null, 2)
             : "",
           stateOverrides: (map.speakerStateStyles ?? {}) as StateOverrides,
+          markers: {
+            assetMarkerSize: map.assetMarkerSize ?? DEFAULT_MARKERS.assetMarkerSize,
+            assetMarkerAnchor: map.assetMarkerAnchor ?? DEFAULT_MARKERS.assetMarkerAnchor,
+            clusterShowCount: map.clusterShowCount ?? DEFAULT_MARKERS.clusterShowCount,
+          },
         };
         savedRef.current = saved;
         applySaved(saved);
@@ -234,6 +261,7 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
         if (cancelled) return;
         setOverlayUrl(branding.files?.map_overlay?.urls?.[0] ?? null);
         setSpeakerImageUrl(branding.files?.speaker_image?.urls?.[0] ?? null);
+        setHasMarkerImages(MARKER_SLOTS.some((k) => branding.files?.[k]?.urls?.length));
       })
       .catch(() => undefined); // Keeps the image it had; a reload will catch up.
     return () => {
@@ -323,6 +351,10 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
       // Only what differs from the app's built-in styles.
       if (Object.keys(stateOverrides).length) mapSection.speakerStateStyles = stateOverrides;
       else delete mapSection.speakerStateStyles;
+      (Object.keys(DEFAULT_MARKERS) as (keyof MarkerConfig)[]).forEach((k) => {
+        if (markers[k] === DEFAULT_MARKERS[k]) delete mapSection[k];
+        else mapSection[k] = markers[k];
+      });
       doc.map = mapSection;
 
       await apiFetcher(`/projects/${projectId}/`, {
@@ -336,6 +368,7 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
         overlay: mapSection.mapOverlay,
         styleText,
         stateOverrides,
+        markers,
       };
       if (version.current === savingVersion) setDirty(false);
       setMapConfig(merge({}, DEFAULT_MAP, mapSection));
@@ -363,7 +396,7 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
     if (!dirty || styleError) return;
     const t = setTimeout(requestSave, 800);
     return () => clearTimeout(t);
-  }, [dirty, styleError, speakerDisplay, enabled, center, widthMeters, rotation, opacity, styleText, stateOverrides, requestSave]);
+  }, [dirty, styleError, speakerDisplay, enabled, center, widthMeters, rotation, opacity, styleText, stateOverrides, markers, requestSave]);
   useEffect(() => () => {
     if (pending.current) requestSave();
   }, [requestSave]);
@@ -415,8 +448,8 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
         <Box>
           <Typography variant="h6">Map appearance</Typography>
           <Typography variant="body2" color="text.secondary">
-            How speakers are shown, and the map style and overlay image
-            participants see on the listen map. The style also applies to the
+            How speakers and contributions are shown, and the map style and
+            overlay image participants see on the listen map. The style also applies to the
             location picker when recording.
           </Typography>
         </Box>
@@ -517,6 +550,62 @@ const MapAppearanceEditor: React.FC<Props> = ({ projectId, onSaved, brandingVers
                 )}
               </Stack>,
               true
+            )}
+
+            {section(
+              "Contributions",
+              hasMarkerImages ? "Your own images" : "Pins and numbered circles",
+              <Stack spacing={2}>
+                <Typography variant="body2" color="text.secondary">
+                  Upload your own images to draw contributions and groups of
+                  them on the listen map. Without them, the app draws pins and
+                  numbered circles. Uploading saves at once.
+                </Typography>
+                <BrandingFilesPanel projectId={projectId} only={MARKER_SLOTS} onSaved={onSaved} />
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Marker size: {markers.assetMarkerSize} px tall. Groups are drawn from a
+                    little smaller to nearly twice this size.
+                  </Typography>
+                  <Slider
+                    value={markers.assetMarkerSize}
+                    min={16}
+                    max={120}
+                    step={1}
+                    onChange={(_e, v) => touch(setMarkers)({ ...markers, assetMarkerSize: v as number })}
+                  />
+                </Box>
+                <Box>
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
+                    Where the marker sits on the spot
+                  </Typography>
+                  <ToggleButtonGroup
+                    exclusive
+                    size="small"
+                    value={markers.assetMarkerAnchor}
+                    onChange={(_e, v: MarkerAnchor | null) => v && touch(setMarkers)({ ...markers, assetMarkerAnchor: v })}
+                  >
+                    <ToggleButton value="center" sx={{ px: 2 }}>Centered</ToggleButton>
+                    <ToggleButton value="bottom" sx={{ px: 2 }}>Bottom edge</ToggleButton>
+                  </ToggleButtonGroup>
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                    Centered for a round mark or a glow; bottom edge for a pin.
+                  </Typography>
+                </Box>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={markers.clusterShowCount}
+                      onChange={(e) => touch(setMarkers)({ ...markers, clusterShowCount: e.target.checked })}
+                    />
+                  }
+                  label="Show the count on each group"
+                />
+                <Typography variant="caption" color="text.secondary">
+                  The size and position apply to your own marker images only.
+                  The count shows on the built-in circles and on yours.
+                </Typography>
+              </Stack>
             )}
 
             {section(
