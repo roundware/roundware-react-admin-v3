@@ -41,7 +41,7 @@ const AppBar = ({ container = HideOnScroll }: AppBarProps): JSX.Element => {
           sx={{ justifyContent: "space-between" }}
         >
           <Stack spacing={2} direction="row" alignItems="center">
-            {selectedProject && <SidebarToggleButton />}
+            <SidebarToggleButton />
             {/* Home: the current project's dashboard. (It went to the
                 all-projects list, which is now for superusers only.) */}
             <Link
@@ -53,7 +53,6 @@ const AppBar = ({ container = HideOnScroll }: AppBarProps): JSX.Element => {
               style={{
                 cursor: "pointer",
                 color: "#fff",
-                marginLeft: selectedProject ? 0 : 16,
               }}
               // Quieter than the project beside it: the product, not the place.
               sx={{ fontSize: "0.95rem", opacity: 0.8, whiteSpace: "nowrap" }}

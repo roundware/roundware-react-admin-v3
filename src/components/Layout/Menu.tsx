@@ -251,9 +251,11 @@ export const Menu = (props: MenuProps) => {
   return (
     <RAMenu {...props} sx={{ pt: "30px" }}>
       <div onMouseEnter={openMenu} onMouseLeave={closeMenu}>
-        {/* The Dashboard is also where projects are switched and created. */}
-        {selectedProject &&
-          link({ key: "dashboard", label: "Dashboard", path: "", inProject: true, min: "viewer", icon: <DashboardIcon /> })}
+        {/* The Dashboard is also where projects are switched and created;
+            without a project, it's where one is chosen or made. */}
+        {selectedProject
+          ? link({ key: "dashboard", label: "Dashboard", path: "", inProject: true, min: "viewer", icon: <DashboardIcon /> })
+          : link({ key: "dashboard", label: "Dashboard", path: "/", inProject: false, min: "viewer", icon: <DashboardIcon /> })}
 
         {GROUPS.map((g) => {
           const items = g.items.filter((i) => allowed(i) && (!i.inProject || selectedProject));
