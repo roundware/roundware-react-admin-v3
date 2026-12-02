@@ -91,10 +91,18 @@ export const SpeakerEdit = (): JSX.Element => {
     const data: Record<string, any> = { ...record };
     // Always strip file from JSON body — upload goes via separate endpoint
     delete data.file;
-    delete data.uri;
-    delete data.backup_uri;
+    // The addresses are saved as typed. Only with a file to upload are they
+    // left out: the upload (below, first) sets them, and the form's old ones
+    // would overwrite it. They were always left out, so a File URI or Backup
+    // URI edited by hand looked saved and wasn't (2026-12-01).
+    if (pendingFileRef.current) {
+      delete data.uri;
+      delete data.backup_uri;
+    }
     delete data.set_as;
 
+    // Edited on the map (SpeakerShapesControl), which saves them itself;
+    // the borders are worked out from the shape.
     delete data.shape;
     delete data.attenuation_border;
     delete data.boundary;
