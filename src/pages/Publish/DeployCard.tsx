@@ -32,7 +32,7 @@ interface Props {
   onChange?: () => void;
 }
 
-type SiteKey = "test_site_enabled" | "live_site_enabled";
+type SiteKey = "test_site_enabled" | "live_site_enabled" | "test_site_shows_unreleased";
 
 /**
  * Each site on or off, keeping the address (server docs/021): the test site
@@ -41,8 +41,9 @@ type SiteKey = "test_site_enabled" | "live_site_enabled";
  * site off shows within 5 minutes (browsers keep its settings that long),
  * anything else at once.
  */
-const SiteSwitches: React.FC<{ projectId: number; onError: (m: string) => void }> = ({
+const SiteSwitches: React.FC<{ projectId: number; deployed: boolean; onError: (m: string) => void }> = ({
   projectId,
+  deployed,
   onError,
 }) => {
   const [sites, setSites] = useState<Record<SiteKey, boolean> | null>(null);
@@ -52,6 +53,7 @@ const SiteSwitches: React.FC<{ projectId: number; onError: (m: string) => void }
         setSites({
           test_site_enabled: json.test_site_enabled !== false,
           live_site_enabled: json.live_site_enabled !== false,
+          test_site_shows_unreleased: json.test_site_shows_unreleased === true,
         })
       )
       .catch((e) => onError(errMessage(e)));
@@ -85,19 +87,30 @@ const SiteSwitches: React.FC<{ projectId: number; onError: (m: string) => void }
   );
   return (
     <Stack spacing={1} sx={{ mb: 2 }}>
-      {row(
+      {deployed && row(
         "live_site_enabled",
         sites.live_site_enabled ? "Live site on" : "Live site off",
         sites.live_site_enabled
           ? "Participants can open it. Off, its address shows \"Back soon\" within 5 minutes — kept for this project."
           : "Its address shows \"Back soon\". Turn it on to bring the site back as it was."
       )}
-      {row(
+      {deployed && row(
         "test_site_enabled",
         sites.test_site_enabled ? "Test site on" : "Test site off",
         sites.test_site_enabled
           ? "Anyone with its link can open it. Off, it shows \"Not available\"; the preview here and Test App still work."
           : "Its address shows \"Not available\". The preview here and Test App still work."
+      )}
+      {/* Also before publishing: the preview here is the test site (server
+          docs/021). Off by default; the live site never shows them. */}
+      {row(
+        "test_site_shows_unreleased",
+        sites.test_site_shows_unreleased
+          ? "Test site shows unreleased content"
+          : "Test site shows released content only",
+        sites.test_site_shows_unreleased
+          ? "Held contributions and inactive speakers play on the test site and in the preview here, to try them before releasing them. The live site never shows them. Anyone with the test site's link can see and hear held recordings, including ones waiting for moderation."
+          : "The test site shows what the live site would. On, it also shows held contributions and inactive speakers, to try them before releasing them."
       )}
     </Stack>
   );
@@ -245,7 +258,7 @@ const DeployCard: React.FC<Props> = ({ projectId, onChange }) => {
           </Alert>
         )}
 
-        {state?.deployed && <SiteSwitches projectId={projectId} onError={setError} />}
+        <SiteSwitches projectId={projectId} deployed={!!state?.deployed} onError={setError} />
 
         <TextField
           label="Subdomain"
