@@ -29,5 +29,19 @@
 	},
 	"play": "Play",
 	"pause": "Pause",
-	"position": "Position"
+	"position": "Position",
+	"privacyNote": {
+		"text": "Roundware hosts this project.",
+		"link": "Roundware's Privacy Policy"
+	},
+	"analytics": {
+		"title": "Visit counting",
+		"ask": "This project counts its visits with Google Analytics, which uses cookies and tells Google about your visit. Is that all right?",
+		"yes": "Allow",
+		"no": "No thanks",
+		"allowed": "This project counts your visits with Google Analytics.",
+		"declined": "This project doesn't count your visits.",
+		"change": "Change"
+	},
+	"madeWithRoundware": "Made with Roundware"
 }

@@ -5,6 +5,8 @@
 	"unavailableBody": "Este sitio de prueba está desactivado.",
 	"offlineTitle": "Volvemos pronto",
 	"offlineBody": "Esta experiencia no está disponible por ahora. Vuelve pronto.",
+	"closedTitle": "Este proyecto ha terminado",
+	"closedBody": "Gracias a todas las personas que escucharon y participaron.",
 	"errorTitle": "No se pudo cargar",
 	"errorBody": "No pudimos cargar esta experiencia. Inténtalo de nuevo más tarde.",
 	"testSite": "Sitio de prueba",

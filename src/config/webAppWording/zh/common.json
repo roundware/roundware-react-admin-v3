@@ -29,5 +29,19 @@
 	},
 	"play": "播放",
 	"pause": "暂停",
-	"position": "进度"
+	"position": "进度",
+	"privacyNote": {
+		"text": "本项目由 Roundware 托管。",
+		"link": "Roundware 隐私政策"
+	},
+	"analytics": {
+		"title": "访问统计",
+		"ask": "本项目使用 Google Analytics 统计访问量，它会使用 Cookie 并将你的访问告知 Google。可以吗？",
+		"yes": "允许",
+		"no": "不用了",
+		"allowed": "本项目使用 Google Analytics 统计你的访问。",
+		"declined": "本项目不统计你的访问。",
+		"change": "更改"
+	},
+	"madeWithRoundware": "使用 Roundware 制作"
 }
