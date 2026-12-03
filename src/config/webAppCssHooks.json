@@ -156,6 +156,14 @@
 			"where": "Sound on / off, bottom center."
 		},
 		{
+			"name": "rw-replay-button",
+			"where": "Replay, before Sound (when the project shows it)."
+		},
+		{
+			"name": "rw-skip-button",
+			"where": "Skip to the next recording, after Sound (when the project shows it)."
+		},
+		{
 			"name": "rw-filters-button",
 			"where": "Filters, bottom right."
 		},

@@ -62,8 +62,7 @@
 				"geoSmoothingMinEmitDeltaMeters": 3,
 				"geoSmoothingResetJumpMeters": 40,
 				"geoUpdateThrottleMs": 1000
-			},
-			"skipDuration": 5
+			}
 		},
 		"speak": {
 			"allowPhotos": true,

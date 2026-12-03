@@ -6,6 +6,7 @@ import CustomCssPanel from "./CustomCssPanel";
 import DialogCopyEditor from "./DialogCopyEditor";
 import InfoPanelEditor from "./InfoPanelEditor";
 import LookAndFeelPanel from "./LookAndFeelPanel";
+import ListenTransportPanel from "./ListenTransportPanel";
 import MapAppearanceEditor from "./MapAppearanceEditor";
 import { BrandingTextField, BrandingTextProvider, LanguageSwitch, useBrandingText } from "./brandingText";
 
@@ -90,7 +91,10 @@ const BrandingPanel: React.FC<Props> = ({ projectId, tab, onSaved, onPreview, br
 
         {panel(
           "map",
-          <MapAppearanceEditor projectId={projectId} onSaved={onSaved} brandingVersion={brandingVersion} />
+          <Stack spacing={4}>
+            <MapAppearanceEditor projectId={projectId} onSaved={onSaved} brandingVersion={brandingVersion} />
+            <ListenTransportPanel projectId={projectId} onSaved={onSaved} />
+          </Stack>
         )}
 
         {panel("css", <CustomCssPanel projectId={projectId} onSaved={onSaved} active={tab === "css"} />)}
