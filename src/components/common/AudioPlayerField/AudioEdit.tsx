@@ -213,7 +213,13 @@ const AudioEditField = ({
             height: loading ? 0 : `initial`,
             width: "90%",
             maxWidth: "90%",
-            margin: "0 auto"
+            margin: "0 auto",
+            // The waveform is as wide as the clip (100px a second at the
+            // start), and react-admin's layout widens to fit its content,
+            // so a long clip made the whole page wider than the window.
+            // This keeps its width out of the page's: it takes the space
+            // there is and scrolls inside.
+            contain: "inline-size",
           }}
         >
           <Wavesurfer

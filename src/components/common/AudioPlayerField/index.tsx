@@ -177,7 +177,11 @@ const AudioPlayerField = ({
             height: loading ? 0 : "initial",
             width: "90%",
             maxWidth: "90%",
-            margin: "0 auto"
+            margin: "0 auto",
+            // Keeps the waveform's width (100px a second at the start) out
+            // of the page's, which react-admin widens to fit: it takes the
+            // space there is and scrolls inside. (As in AudioEdit.)
+            contain: "inline-size",
           }}
         >
           <Wavesurfer
@@ -185,10 +189,10 @@ const AudioPlayerField = ({
               plugins,
               onReady: handleReady,
               height: size === "small" ? 64 : 128,
-              width: size === "small" ? 280 : 800,
+              width: size === "small" ? 280 : "100%",
               url: file,
               scrollbar: true,
-              fillParent: false,
+              fillParent: true,
               autoCenter: true,
             } as any}
           />
