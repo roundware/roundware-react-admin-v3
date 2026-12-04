@@ -8,6 +8,7 @@ import InfoPanelEditor from "./InfoPanelEditor";
 import LookAndFeelPanel from "./LookAndFeelPanel";
 import ListenTransportPanel from "./ListenTransportPanel";
 import MapAppearanceEditor from "./MapAppearanceEditor";
+import MapHeaderPanel from "./MapHeaderPanel";
 import { BrandingTextField, BrandingTextProvider, LanguageSwitch, useBrandingText } from "./brandingText";
 
 /** Look & Feel's tabs, in the order a project is set up. */
@@ -93,6 +94,7 @@ const BrandingPanel: React.FC<Props> = ({ projectId, tab, onSaved, onPreview, br
           "map",
           <Stack spacing={4}>
             <MapAppearanceEditor projectId={projectId} onSaved={onSaved} brandingVersion={brandingVersion} />
+            <MapHeaderPanel projectId={projectId} onSaved={onSaved} />
             <ListenTransportPanel projectId={projectId} onSaved={onSaved} />
           </Stack>
         )}

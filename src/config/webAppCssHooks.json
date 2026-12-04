@@ -80,6 +80,14 @@
 			"where": "The logo, top left."
 		},
 		{
+			"name": "rw-map-header",
+			"where": "The bar above the listen map (when the project has one)."
+		},
+		{
+			"name": "rw-map-header-title",
+			"where": "The project's title in that bar."
+		},
+		{
 			"name": "rw-info-button",
 			"where": "The Info button, top right."
 		},
