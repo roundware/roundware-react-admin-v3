@@ -12,7 +12,9 @@
  *      speaker last so per-speaker state styles can join it later.
  */
 import { isLooping } from "../../config/fieldVisibility";
-import type { ProjectPalette } from "../../hooks/useProjectPalette";
+import { ProjectPalette, resolveColor } from "../../hooks/themeColors";
+
+export { resolveColor };
 
 export type StateName = "not_loaded" | "idle" | "playing" | "current_session" | "recent";
 
@@ -44,20 +46,6 @@ export const STATES: { name: StateName; label: string; help: string; looping?: b
 /** The states a project's speakers can be in: classic projects have three. */
 export const statesFor = (recordingMethod: string | undefined) =>
   STATES.filter((s) => !s.looping || isLooping({ recording_method: recordingMethod }));
-
-const ROLE: Record<string, keyof ProjectPalette> = {
-  brand: "primary",
-  backdrop: "secondary",
-  card: "background",
-};
-
-/** A config color — hex, or a theme role like "brand/25" — as #rrggbb. */
-export const resolveColor = (value: string | null | undefined, palette: ProjectPalette): string | null => {
-  if (!value) return null;
-  const role = /^(brand|backdrop|card)(\/\d+)?$/.exec(value);
-  const hex = role ? palette[ROLE[role[1]]] : value;
-  return /^#[0-9a-f]{6}/i.test(hex) ? hex.slice(0, 7) : null;
-};
 
 export interface SpeakerColors {
   fill_color?: string | null;

@@ -148,12 +148,12 @@
 			"speakerDisplay": "polygons",
 			"speakerPolygonColors": [
 				[
-					"brand/25",
-					"brand"
+					"accent/25",
+					"accent"
 				],
 				[
-					"backdrop/25",
-					"backdrop"
+					"base/25",
+					"base"
 				]
 			],
 			"speakerDisplayDefaults": {
@@ -165,15 +165,15 @@
 				"playing": {
 					"fill_color": null,
 					"fill_opacity": 0.2,
-					"stroke_color": "backdrop",
+					"stroke_color": "base",
 					"stroke_opacity": 1,
 					"stroke_weight": 2,
 					"z_index_boost": 2000
 				},
 				"current_session": {
-					"fill_color": "brand",
+					"fill_color": "accent",
 					"fill_opacity": 0.4,
-					"stroke_color": "card",
+					"stroke_color": "text",
 					"stroke_opacity": 1,
 					"stroke_weight": 3,
 					"z_index_boost": 2500
@@ -181,7 +181,7 @@
 				"recent": {
 					"fill_color": null,
 					"fill_opacity": null,
-					"stroke_color": "brand",
+					"stroke_color": "accent",
 					"stroke_opacity": 0.3,
 					"stroke_weight": 1,
 					"z_index_boost": 0
@@ -204,7 +204,7 @@
 				}
 			},
 			"sessionCreatedRenderEffects": {
-				"inner_stroke_color": "card",
+				"inner_stroke_color": "text",
 				"inner_stroke_opacity": 0,
 				"outer_glow_color": "auto",
 				"outer_glow_opacity": 0.3
@@ -229,7 +229,7 @@
 				},
 				"markers": {
 					"size": 2,
-					"borderColor": "card",
+					"borderColor": "text",
 					"borderWeight": 2,
 					"fill": "auto",
 					"opacity": 1,
@@ -237,7 +237,7 @@
 				},
 				"lines": {
 					"weight": 0.5,
-					"color": "card",
+					"color": "text",
 					"opacity": 0.3,
 					"zIndex": 1000
 				}
@@ -303,7 +303,8 @@
 				}
 			},
 			"mapHeader": {
-				"enabled": false
+				"enabled": false,
+				"darkening": 30
 			},
 			"listenTransport": {
 				"includeSkipForwardButton": false,

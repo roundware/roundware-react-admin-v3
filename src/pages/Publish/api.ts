@@ -69,7 +69,7 @@ export interface Branding {
   app_title: string;
   app_subtitle: string;
   theme_json: {
-    palette?: { primary?: string; secondary?: string; background?: string };
+    palette?: { primary?: string; secondary?: string; onPrimary?: string; onSecondary?: string };
     /** Style choices by key, and headingFont (server core/theme.py). */
     style?: Record<string, string>;
   };
@@ -216,12 +216,16 @@ export async function getBrandingSchema(): Promise<FileSlot[]> {
   return (json as { slots: FileSlot[] }).slots;
 }
 
-/** One of the theme's three colors, as the server describes it (docs/015). */
+/** One of the theme's colors, as the server describes it (docs/015): the
+ *  Base (secondary) and Accent (primary) colors, and the text on each. */
 export interface ColorRole {
-  key: "primary" | "secondary" | "background";
+  key: "primary" | "secondary" | "onPrimary" | "onSecondary";
   label: string;
   description: string;
+  /** "" for a text color: automatic. */
   default: string;
+  /** For a text color, the color it sits on; null for the two colors. */
+  on?: "primary" | "secondary" | null;
 }
 
 export interface StyleChoice {

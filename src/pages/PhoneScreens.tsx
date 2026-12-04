@@ -4,7 +4,7 @@ import React, { useState } from "react";
 /**
  * The app as a participant sees it, on the landing page: screenshots in
  * phone frames. Each file in public/brand/screens/ is an iPhone screenshot
- * from the status bar (in the project's Backdrop color) down to the app's
+ * from the status bar (in the project's Base color) down to the app's
  * bottom edge — Safari's toolbar cropped off — at 720 wide; the frame takes
  * the screenshot's shape, so nothing is cut off. A
  * screenshot that isn't there is left out, and with none the section

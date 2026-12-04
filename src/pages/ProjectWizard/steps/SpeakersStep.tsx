@@ -21,7 +21,7 @@ import { WizardState } from "../types";
 import { ColorField } from "../../../components/common/ColorPicker";
 import WizardNumberField from "../components/WizardNumberField";
 
-// The web app's default Brand color (server core/theme.py), which a new
+// The web app's default Accent color (server core/theme.py), which a new
 // project has until it is customized.
 const DEFAULT_BRAND = "#5B8ED6";
 import { WizardAction } from "../wizardReducer";
@@ -48,7 +48,7 @@ const SpeakersStep: React.FC<SpeakersStepProps> = ({ state, dispatch }) => {
         attenuation_distance: 0,
         min_volume: 0.0,
         max_volume: 1.0,
-        fill_color: "", // "" = the project's Brand color
+        fill_color: "", // "" = the project's Accent color
         border_color: "",
       },
     });
@@ -246,7 +246,7 @@ const SpeakersStep: React.FC<SpeakersStepProps> = ({ state, dispatch }) => {
                       defaultValue=""
                       // A new project starts on the default palette.
                       emptyColor={DEFAULT_BRAND}
-                      helperText="Empty = the Brand color, or pick one"
+                      helperText="Empty = the Accent color, or pick one"
                     />
                   </Grid>
 

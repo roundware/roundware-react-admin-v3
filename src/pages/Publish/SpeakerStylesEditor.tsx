@@ -1,6 +1,7 @@
 import { Box, Button, MenuItem, Slider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import React from "react";
 import type { ProjectPalette } from "../../hooks/useProjectPalette";
+import { ROLE_RENAMES } from "../../hooks/themeColors";
 import { resolveColor, StateName, StateStyle, statesFor, StyleField } from "./speakerStates";
 
 /**
@@ -25,10 +26,13 @@ interface Props {
   palette: ProjectPalette;
 }
 
+// The project's colors by role (the names the app reads, framework
+// theme/roleColors.ts). A color saved under an old name ("brand",
+// "backdrop", "card") shows as its new one and is saved as it when changed.
 const ROLES = [
-  { value: "brand", label: "Brand" },
-  { value: "backdrop", label: "Backdrop" },
-  { value: "card", label: "Card" },
+  { value: "accent", label: "Accent" },
+  { value: "base", label: "Base" },
+  { value: "text", label: "Text on base" },
 ];
 
 const SPEAKERS_OWN = "own";
@@ -47,7 +51,8 @@ const ColorField = ({
   palette: ProjectPalette;
   ownLabel: string;
 }) => {
-  const choice = value === null ? SPEAKERS_OWN : ROLES.some((r) => r.value === value) ? value : CUSTOM;
+  const role = value === null ? null : ROLE_RENAMES[value] ?? value;
+  const choice = role === null ? SPEAKERS_OWN : ROLES.some((r) => r.value === role) ? role : CUSTOM;
   const swatch = (color: string | null) => (
     <Box
       component="span"

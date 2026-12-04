@@ -6,11 +6,13 @@ import BrandingFilesPanel from "./BrandingFilesPanel";
 
 /**
  * The bar above the listen map (the web app's MapHeader;
- * ui_config_json.ui.mapHeader), off by default, and its image (the
- * map_header branding file), and the logo's height on the map
+ * ui_config_json.ui.mapHeader), off by default, its image (the map_header
+ * branding file) and how dark the image is made under the title and icons
+ * (ui.mapHeader.darkening), and the logo's height on the map
  * (ui.navLogoHeight, in the bar or not). Saves as you go, like App start.
  */
 const LOGO_DEFAULT = 60;
+const DARKENING_DEFAULT = 30;
 interface Props {
   projectId: number;
   onSaved?: () => void;
@@ -19,6 +21,7 @@ interface Props {
 const MapHeaderPanel: React.FC<Props> = ({ projectId, onSaved }) => {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [logoHeight, setLogoHeight] = useState(LOGO_DEFAULT);
+  const [darkening, setDarkening] = useState(DARKENING_DEFAULT);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,6 +32,7 @@ const MapHeaderPanel: React.FC<Props> = ({ projectId, onSaved }) => {
         const ui = (json as any)?.ui_config_json?.ui;
         setEnabled(!!ui?.mapHeader?.enabled);
         if (typeof ui?.navLogoHeight === "number") setLogoHeight(ui.navLogoHeight);
+        if (typeof ui?.mapHeader?.darkening === "number") setDarkening(ui.mapHeader.darkening);
       })
       .catch((e) => !cancelled && setError(errMessage(e)));
     return () => {
@@ -59,6 +63,13 @@ const MapHeaderPanel: React.FC<Props> = ({ projectId, onSaved }) => {
     setEnabled(next);
     return saveUi((ui) => ({ ...ui, mapHeader: { ...(ui.mapHeader ?? {}), enabled: next } }));
   };
+  const saveDarkening = (d: number) =>
+    saveUi((ui) => {
+      const mapHeader = { ...(ui.mapHeader ?? {}) };
+      if (d === DARKENING_DEFAULT) delete mapHeader.darkening;
+      else mapHeader.darkening = d;
+      return { ...ui, mapHeader };
+    });
   const saveLogoHeight = (h: number) =>
     saveUi((ui) => {
       if (h === LOGO_DEFAULT) delete ui.navLogoHeight;
@@ -84,7 +95,7 @@ const MapHeaderPanel: React.FC<Props> = ({ projectId, onSaved }) => {
           label="Show a header bar on the map"
         />
         <Typography variant="caption" color="text.secondary" display="block">
-          64 pixels tall, in the Brand color unless you add an image below. A logo taller than the bar hangs
+          64 pixels tall, in the Accent color unless you add an image below. A logo taller than the bar hangs
           below it, over the map.
         </Typography>
       </Box>
@@ -108,6 +119,27 @@ const MapHeaderPanel: React.FC<Props> = ({ projectId, onSaved }) => {
       </Box>
 
       {enabled && <BrandingFilesPanel projectId={projectId} onSaved={onSaved} only={["map_header"]} />}
+
+      {enabled && (
+        <Box sx={{ maxWidth: 360 }}>
+          <Typography variant="body2" gutterBottom>
+            Header image darkening — {darkening}%
+          </Typography>
+          <Slider
+            value={darkening}
+            min={0}
+            max={85}
+            step={5}
+            onChange={(_e, v) => setDarkening(v as number)}
+            onChangeCommitted={(_e, v) => void saveDarkening(v as number)}
+            aria-label="Header image darkening"
+          />
+          <Typography variant="caption" color="text.secondary" display="block">
+            How much the header image is darkened behind the title and buttons, so they stay readable. Only with a
+            header image. {DARKENING_DEFAULT}% unless you change it.
+          </Typography>
+        </Box>
+      )}
     </Stack>
   );
 };

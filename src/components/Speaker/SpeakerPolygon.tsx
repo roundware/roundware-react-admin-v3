@@ -80,7 +80,7 @@ const SpeakerPolygonsGroup = ({ speaker }: Props): JSX.Element => {
   const palette = useProjectPalette(speaker.project_id);
 
   // the editable shape — use the speaker's actual colors
-  // A speaker with no color of its own is drawn in the project's Brand
+  // A speaker with no color of its own is drawn in the project's Accent
   // color, as the web app draws it (it was a fixed blue here).
   const brand = palette?.primary ?? "#5B8ED6";
   // An inactive speaker (one participants don't hear) is drawn as a dotted

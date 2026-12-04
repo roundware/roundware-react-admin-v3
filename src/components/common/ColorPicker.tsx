@@ -26,7 +26,7 @@ interface ColorFieldProps {
   /**
    * Allows the field to be empty, meaning "no color of its own" — shown as
    * this color, with a button to return to it. Used for speakers, whose
-   * empty color follows the project's Brand color (server docs/015).
+   * empty color follows the project's Accent color (server docs/015).
    */
   emptyColor?: string;
 }
