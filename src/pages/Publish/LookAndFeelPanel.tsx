@@ -258,15 +258,7 @@ const LookAndFeelPanel: React.FC<Props> = ({ projectId, onSaved }) => {
                   sx={{ width: 36, height: 30, p: "2px", border: 1, borderColor: "divider", borderRadius: 1, background: "none", cursor: "pointer", flexShrink: 0 }}
                 />
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="body2">
-                    {text.label}
-                    {!chosen[text.key] && (
-                      <Typography component="span" variant="caption" color="text.secondary">
-                        {" "}
-                        (Automatic)
-                      </Typography>
-                    )}
-                  </Typography>
+                  <Typography variant="body2">{text.label}</Typography>
                   <Typography variant="caption" color="text.secondary" display="block">
                     {text.description}
                   </Typography>
