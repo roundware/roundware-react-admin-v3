@@ -35,11 +35,12 @@ const CopyResourceButton = ({
       const resourceName = window.location.pathname.split(`/`).reverse()[0];
       const a = await assignFirst();
 
+      const sourceId = record.id;
       if (record.id) delete record.id;
       const res = await dataProvider.create(resourceName, {
         data: Object.assign(transform(record), a),
       });
-      notify(`Successfully copied ${resourceName} ${record.id}`, {
+      notify(`Copied ${resourceName} ${sourceId}`, {
         type: `success`,
       });
       onSuccess();

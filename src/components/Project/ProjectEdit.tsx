@@ -1,4 +1,5 @@
 import DeleteIcon from "@mui/icons-material/Delete";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { Box, Button, Divider, Grid, Typography } from "@mui/material";
 import CardBox from "components/common/CardBox";
 import LocationSelector from "components/common/LocationSelector";
@@ -29,6 +30,7 @@ import { useNavigate } from "react-router-dom";
 import { buildLocalizationsPayload } from "../../utils";
 import AdvancedConfigInput from "./AdvancedConfigInput";
 import DeleteProjectDialog from "./DeleteProjectDialog";
+import DuplicateProjectDialog, { canDuplicate } from "./DuplicateProjectDialog";
 import TermsTemplate from "components/common/TermsTemplate";
 import { fetchUsage } from "../../utilities/plans";
 
@@ -38,6 +40,38 @@ const PROJECT_LOC_FIELD_MAP: Record<string, string> = {
   out_of_range_message_loc_admin: "out_of_range_message",
   legal_agreement_loc_admin: "legal_agreement",
   demo_stream_message_loc_admin: "demo_stream_message",
+};
+
+/**
+ * Duplicating the project, into this organization or another where the
+ * person is an owner or admin (server docs/043).
+ */
+const DuplicateProjectSection = () => {
+  const record = useRecordContext();
+  const { permissions } = usePermissions();
+  const [open, setOpen] = useState(false);
+  if (!record || !canDuplicate(permissions?.role)) return null;
+  return (
+    <Box sx={{ px: 2, pb: 3 }}>
+      <Divider sx={{ mb: 2 }} />
+      <Typography variant="subtitle1" fontWeight={600}>
+        Duplicate this project
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        Makes a copy, with its files, in this organization or another one you
+        manage. You choose whether contributions and participants come too.
+      </Typography>
+      <Button variant="outlined" startIcon={<ContentCopyIcon />} onClick={() => setOpen(true)}>
+        Duplicate Project
+      </Button>
+      {open && (
+        <DuplicateProjectDialog
+          project={{ id: record.id as number, name: record.name as string }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </Box>
+  );
 };
 
 /**
@@ -413,6 +447,7 @@ const ProjectEdit = (): JSX.Element => {
 
         <AdvancedConfigInput />
       </SimpleForm>
+      <DuplicateProjectSection />
       <DeleteProjectSection />
     </Edit>
   );
