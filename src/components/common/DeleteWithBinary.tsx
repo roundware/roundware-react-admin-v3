@@ -122,7 +122,7 @@ const DeleteWithBinary = ({
     const meta = Object.keys(flags).length ? flags : undefined;
     const options = {
       onError: (e: unknown) => {
-        notify('Error deleting record ' + (e as Error)?.toString(), { type: 'error' });
+        notify('Delete failed: ' + ((e as Error)?.message ?? String(e)), { type: 'error' });
         refresh();
       },
       onSuccess: () => {

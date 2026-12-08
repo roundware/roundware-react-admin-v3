@@ -646,25 +646,36 @@ export class RoundwareDataProvider implements DataProvider {
     const project_id = this.currentProjectId;
     this.checkProjectAccess(project_id);
 
-    return Promise.all(
-      params.ids.map((id) =>
-        this.httpClient(
+    // One at a time. Sent all at once, the deletes raced each other over rows
+    // they share — an asset and its attachment, a file two assets use — and
+    // some failed. A failure doesn't stop the rest; it's reported at the end.
+    const deleted: Identifier[] = [];
+    const failed: Identifier[] = [];
+    for (const id of params.ids) {
+      try {
+        await this.httpClient(
           `${this.apiUrl}/${resource}/${id}/?${stringify(params.meta)}`,
-          {
-            method: 'DELETE',
-          }
-        )
-      )
-    ).then((responses) => {
-      let list = this.getResource(resource);
-      if (Array.isArray(list)) {
-        // Drop the deleted records. This filter used to lack the `!`, so a
-        // bulk delete left the cache holding *only* the records just deleted.
-        list = list?.filter((r) => !params.ids.includes(r.id));
-        this.setResourse(resource, list || [], this.currentProjectId);
+          { method: 'DELETE' }
+        );
+        deleted.push(id);
+      } catch {
+        failed.push(id);
       }
-      return { data: responses.map(({ json }) => json?.id) };
-    });
+    }
+
+    let list = this.getResource(resource);
+    if (Array.isArray(list)) {
+      // Drop the deleted records. This filter used to lack the `!`, so a
+      // bulk delete left the cache holding *only* the records just deleted.
+      list = list.filter((r) => !deleted.includes(r.id));
+      this.setResourse(resource, list, this.currentProjectId);
+    }
+    if (failed.length) {
+      throw new Error(
+        `${deleted.length} deleted; ${failed.length} could not be deleted (${failed.join(', ')})`
+      );
+    }
+    return { data: deleted };
   }
 
   getOneJson = async (
