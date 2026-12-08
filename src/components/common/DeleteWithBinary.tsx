@@ -65,11 +65,13 @@ const DeleteWithBinary = ({
   const [includeAttachments, setIncludeAttachments] = useState(false);
   const [deleteFiles, setDeleteFiles] = useState(false);
 
-  if (!canEdit || !record) return null;
+  // The list's bulk toolbar has no record of its own: bulk deletes work from
+  // the selected ids, so only a single delete needs one.
+  if (!canEdit || (!isBulk && !record)) return null;
 
   const isAssets = resource === 'assets';
   const hasMedia = isAssets || resource === 'speakers';
-  const ids: Identifier[] = isBulk ? lc?.selectedIds ?? [] : [record.id];
+  const ids: Identifier[] = isBulk ? lc?.selectedIds ?? [] : [record!.id];
   const isLoading = isBulk ? isDeletingMany : isDeletingOne;
 
   const handleDeleteButton = async () => {
@@ -136,7 +138,7 @@ const DeleteWithBinary = ({
       if (isBulk) {
         await deleteMany(resource, { ids, meta }, options);
       } else {
-        await deleteOne(resource, { id: record.id, previousData: record, meta }, options);
+        await deleteOne(resource, { id: record!.id, previousData: record, meta }, options);
       }
     } catch {
       notify('Error deleting record', { type: 'error' });
