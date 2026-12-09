@@ -107,10 +107,12 @@ const AssetMarker = ({ asset, clusterer }: AssetMarkerProps) => {
                     dataProvider
                       .update(`assets`, {
                         id: asset.id,
+                        // JSON. A dummy Blob used to force a multipart form
+                        // (v2's API took one); v3 takes JSON only, and
+                        // refused it: "Input should be a valid dictionary".
                         data: {
-                          latitude: newLat.toString(),
-                          longitude: newLng.toString(),
-                          dummy: new Blob(),
+                          latitude: newLat,
+                          longitude: newLng,
                         },
                         previousData: asset,
                       })
