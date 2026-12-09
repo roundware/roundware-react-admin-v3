@@ -1,4 +1,4 @@
-import { LinearProgress, Stack, Typography } from '@mui/material';
+import { Stack } from '@mui/material';
 import ColorPicker from 'components/common/ColorPicker';
 import DualListReferenceInput from 'components/common/DualListReferenceInput';
 import FileDownloadButton from 'components/common/FileDownloadButton';
@@ -31,10 +31,11 @@ import {
 import { RecordParticipant } from '../../pages/Participants';
 import { Navigate, useParams } from 'react-router-dom';
 import { useWatch } from 'react-hook-form';
-import { apiFetcher } from 'roundwareDataProvider/tokenAuthProvider';
 import AgreementField from 'components/common/AgreementField';
 import SpeakerAudioControls from './SpeakerAudioControls';
 import SpeakerShapeInput from './SpeakerShapeInput';
+import SpeakerUploadStatus from './SpeakerUploadStatus';
+import { isUploading, UploadInProgress, uploadSpeakerAudio } from './speakerUploads';
 import VariantAudioControls from './VariantAudioControls';
 
 /** Plays everywhere (server docs/027): at its max volume, wherever the
@@ -122,30 +123,29 @@ export const SpeakerEdit = (): JSX.Element => {
   const refresh = useRefresh();
   const notify = useNotify();
 
-  const [progress, setProgress] = useState(0);
   const [update] = useUpdate();
 
   const success = useBoolean();
   const save: SimpleFormProps[`onSubmit`] = async (values: any) => {
     values = transform(values as RaRecord);
+    // One upload per speaker at a time: refused before anything is saved,
+    // so the chosen file is still there to save once the first is done.
+    if (pendingFileRef.current && isUploading(speakerId!)) {
+      notify(new UploadInProgress().message, { type: 'warning' });
+      return;
+    }
     try {
       // Upload audio file FIRST so the server has the new uri before
       // the data provider refetches and caches the speaker after PATCH.
       if (pendingFileRef.current) {
-        setProgress(50);
-        const formData = new FormData();
-        formData.append('file', pendingFileRef.current);
-        formData.append('set_as', pendingSetAsRef.current);
+        const file = pendingFileRef.current;
+        pendingFileRef.current = null;
         try {
-          await apiFetcher(`/speakers/${speakerId}/upload-audio/`, {
-            method: 'POST',
-            body: formData,
-          });
+          await uploadSpeakerAudio(speakerId!, file, pendingSetAsRef.current);
         } catch (e) {
           console.error('Speaker audio upload failed', e);
-          notify('Audio upload failed', { type: 'warning' });
+          notify(`Audio upload failed: ${(e as Error)?.message ?? e}`, { type: 'warning' });
         }
-        pendingFileRef.current = null;
       }
 
       // PATCH speaker metadata — the data provider will refetch after this,
@@ -171,8 +171,6 @@ export const SpeakerEdit = (): JSX.Element => {
       notify(`Something went wrong!`, {
         type: 'error',
       });
-    } finally {
-      setProgress(0);
     }
   };
 
@@ -194,6 +192,7 @@ export const SpeakerEdit = (): JSX.Element => {
         {/* 'code' in the API: a speaker's name, for the team only. */}
         <TextInput source='code' label='Name' helperText="For you to tell speakers apart (up to 10 characters). Listeners don't see it." fullWidth validate={maxLength(10)} />
         <SpeakerAudioControls />
+        <SpeakerUploadStatus speakerId={speakerId} />
         <FileDownloadButton source='uri' />
         <TextInput source='uri' fullWidth />
         <TextInput source='backup_uri' fullWidth />
@@ -264,19 +263,6 @@ export const SpeakerEdit = (): JSX.Element => {
           <DateTimeInput source='created_at' fullWidth InputProps={{ readOnly: true }} />
           <DateTimeInput source='updated_at' fullWidth InputProps={{ readOnly: true }} />
         </Stack>
-
-        {progress > 0 && (
-          <Stack sx={{ width: '100%' }}>
-            <Typography variant='subtitle2'>
-              Upload Progress: {progress.toFixed(2)} %{' '}
-            </Typography>
-            <LinearProgress
-              sx={{ width: '100%' }}
-              variant={progress == 100 ? `indeterminate` : 'determinate'}
-              value={parseFloat(progress.toFixed(2))}
-            />
-          </Stack>
-        )}
       </SimpleForm>
     </Edit>
   );
@@ -318,7 +304,8 @@ export const SpeakerCreate = (): JSX.Element => {
   const refresh = useRefresh();
 
   const [create] = useCreate();
-  const [progress, setProgress] = useState(0);
+  // Known once the speaker is made, so its upload can be shown.
+  const [createdId, setCreatedId] = useState<string | number>();
   const notify = useNotify();
   const success = useBoolean();
 
@@ -336,20 +323,15 @@ export const SpeakerCreate = (): JSX.Element => {
           onSuccess: async (data) => {
             // Upload audio file via dedicated endpoint if one was selected
             if (pendingFileRef.current) {
-              setProgress(50);
-              const formData = new FormData();
-              formData.append('file', pendingFileRef.current);
-              formData.append('set_as', pendingSetAsRef.current);
+              const file = pendingFileRef.current;
+              pendingFileRef.current = null;
+              setCreatedId(data.id);
               try {
-                await apiFetcher(`/speakers/${data.id}/upload-audio/`, {
-                  method: 'POST',
-                  body: formData,
-                });
+                await uploadSpeakerAudio(data.id, file, pendingSetAsRef.current);
               } catch (e) {
                 console.error('Speaker audio upload failed', e);
-                notify('Audio upload failed', { type: 'warning' });
+                notify(`Audio upload failed: ${(e as Error)?.message ?? e}`, { type: 'warning' });
               }
-              pendingFileRef.current = null;
             }
             await fetchData();
             setSelectedSpeaker(parseInt(data.id.toString()));
@@ -363,8 +345,6 @@ export const SpeakerCreate = (): JSX.Element => {
       notify(`Something went wrong!`, {
         type: 'error',
       });
-    } finally {
-      setProgress(0);
     }
   };
 
@@ -389,6 +369,7 @@ export const SpeakerCreate = (): JSX.Element => {
         </WhenLocal>
 
         <SpeakerAudioControls />
+        <SpeakerUploadStatus speakerId={createdId} />
         {showsSpeakerVariants(selectedProject) && <VariantAudioControls />}
         <WhenLocal>
           <NumberInput
@@ -437,21 +418,6 @@ export const SpeakerCreate = (): JSX.Element => {
               filter={{ project_id: selectedProject?.id }}
             />
           </>
-        )}
-
-        {progress > 0 && (
-          <Stack sx={{ width: '100%' }}>
-            <Typography variant='subtitle2'>
-              {progress == 100
-                ? `Processing...`
-                : `Upload Progress: ${progress.toFixed(2)} %`}
-            </Typography>
-            <LinearProgress
-              sx={{ width: '100%' }}
-              variant={progress == 100 ? `indeterminate` : 'determinate'}
-              value={parseFloat(progress.toFixed(2))}
-            />
-          </Stack>
         )}
       </SimpleForm>
     </Create>
