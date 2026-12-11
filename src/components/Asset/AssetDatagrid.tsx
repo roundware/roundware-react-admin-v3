@@ -14,6 +14,7 @@ import {
     ReferenceArrayField,
     SingleFieldList,
     TextField,
+    useListContext,
     useListController,
     useRecordContext,
 } from 'react-admin';
@@ -26,13 +27,23 @@ const assetCopyTransform = (data: Record<string, unknown>) => {
   return rest;
 };
 
-export const AssetDatagrid = (): JSX.Element => {
+/** The most rows a page can have here: react-admin's largest choice of
+ *  rows per page (5, 10, 25, 50). */
+const MOST_ROWS_PER_PAGE = 50;
+
+export const AssetDatagrid = (): JSX.Element | null => {
   const { setPerPage, refetch } = useListController();
+  const { perPage } = useListContext();
   const hasMoving = useProjectHasMovingAssets();
   useLayoutEffect(() => {
     setPerPage(10);
     refetch();
   }, []);
+  // The Map shares this list's settings and puts every contribution on one
+  // page. Back from it, the page size is still the Map's until the 10 above
+  // takes effect, a moment later: no rows until then. Drawn, all 2,127 of a
+  // project's rows took 5 s, before the list showed its 10 (2026-12-10).
+  if (perPage > MOST_ROWS_PER_PAGE) return null;
   return (
     <div>
       <Datagrid optimized bulkActionButtons={<DeleteWithBinary isBulk />} rowClick={false}>
