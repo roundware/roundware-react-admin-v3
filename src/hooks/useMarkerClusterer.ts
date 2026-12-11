@@ -47,3 +47,20 @@ export function useMarkerClusterer(
 
   return clusterer;
 }
+
+const pendingRenders = new WeakSet<MarkerClusterer>();
+
+/**
+ * Redraw the clusters once, on the next frame, however many markers were
+ * added or removed before then. Add and remove markers with `noDraw` and
+ * call this: each marker added without it redrew every cluster, and a
+ * project's 1,156 markers took seconds to appear on the Map (2026-12-10).
+ */
+export function renderSoon(clusterer: MarkerClusterer): void {
+  if (pendingRenders.has(clusterer)) return;
+  pendingRenders.add(clusterer);
+  requestAnimationFrame(() => {
+    pendingRenders.delete(clusterer);
+    clusterer.render();
+  });
+}

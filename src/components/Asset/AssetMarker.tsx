@@ -2,6 +2,7 @@ import { MarkerClusterer } from "@googlemaps/markerclusterer";
 import { MarkerF } from "@react-google-maps/api";
 import { useAssetMapContext } from "context/AssetMapContext";
 import { useRoundwareDataProvider } from "context/DataProviderContext";
+import { renderSoon } from "hooks/useMarkerClusterer";
 import { clone, isEqual } from "lodash";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { IAsset } from "types/asset";
@@ -43,12 +44,15 @@ const AssetMarker = ({ asset, clusterer }: AssetMarkerProps) => {
   // The clusterer may arrive after the marker mounts (useState in the hook
   // triggers a re-render), so this effect handles late-binding.
   // addMarker is idempotent in @googlemaps/markerclusterer (checks internal array).
+  // Added without drawing; the clusters are drawn once for all the markers.
   useEffect(() => {
     const marker = markerRef.current;
     if (!clusterer || !marker) return;
-    clusterer.addMarker(marker);
+    clusterer.addMarker(marker, true);
+    renderSoon(clusterer);
     return () => {
-      clusterer.removeMarker(marker);
+      clusterer.removeMarker(marker, true);
+      renderSoon(clusterer);
     };
   }, [clusterer]);
 
