@@ -29,11 +29,19 @@ const useEditContext = ({ source }: PropTypes) => {
   });
   const dataProvider = useRoundwareDataProvider();
   useEffect(() => {
+    // Nothing to load until an asset is chosen. On a new timed asset this
+    // used to ask for /assets/undefined/, which the server refused, and the
+    // unhandled refusal reached Sentry as an error.
+    if (assetId == null || assetId === "") {
+      setAsset({ file: "", start_time: 0, end_time: 0, id: 0 });
+      return;
+    }
     dataProvider
       .getOne(`assets`, {
         id: assetId,
       })
-      .then(({ data }) => setAsset(data));
+      .then(({ data }) => setAsset(data))
+      .catch((e) => console.warn("Could not load the asset's audio", e));
   }, [assetId]);
 
   return asset;
