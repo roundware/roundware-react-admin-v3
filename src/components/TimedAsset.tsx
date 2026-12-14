@@ -11,6 +11,7 @@ import {
   NumberInput,
   ReferenceField,
   ReferenceInput,
+  required,
   SelectInput,
   SimpleForm,
   TextField,
@@ -75,7 +76,7 @@ export const TimedAssetEdit = (): JSX.Element => {
       <SimpleForm warnWhenUnsavedChanges>
         <TextInput source="id" disabled />
         <ReferenceInput source="asset_id" reference="assets">
-          <SelectInput optionText="id" />
+          <SelectInput optionText="id" validate={required()} />
         </ReferenceInput>
 
         <AudioPlayerField source="asset_id" inEditView label="Audio" />
@@ -90,8 +91,10 @@ export const TimedAssetCreate = (): JSX.Element => {
   return (
     <Create redirect="list">
       <SimpleForm warnWhenUnsavedChanges toolbar={<FormToolbar />}>
+        {/* Required: with no asset chosen the form sent an empty string,
+            and the server refused it ("Input should be a valid integer"). */}
         <ReferenceInput source="asset_id" reference="assets">
-          <SelectInput optionText={(record) => `${record?.id}`} />
+          <SelectInput optionText={(record) => `${record?.id}`} validate={required()} />
         </ReferenceInput>
         <AudioPlayerField source="asset_id" inEditView label="Audio" />
         <RangeSlider minField="start_sec" maxField="end_sec" />
