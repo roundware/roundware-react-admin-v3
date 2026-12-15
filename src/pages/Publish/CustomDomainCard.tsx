@@ -213,7 +213,12 @@ const CustomDomainCard: React.FC<Props> = ({ projectId, onChange }) => {
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && typed.trim()) save();
                   }}
-                  helperText="A subdomain of your own domain — not the domain itself."
+                  helperText={
+                    <>
+                      A subdomain of your own domain — not the domain itself.{" "}
+                      <strong>Press Enter or Return to save it.</strong>
+                    </>
+                  }
                   sx={{ minWidth: 320 }}
                 />
                 <Button
