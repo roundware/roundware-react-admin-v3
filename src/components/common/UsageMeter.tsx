@@ -22,7 +22,7 @@ export function useUsage(): { usage: Usage | null; reload: () => void } {
   return { usage, reload };
 }
 
-/** One labeled bar: "Contributions  412 / 2,000". Unlimited shows no bar. */
+/** One labeled bar: "Media items  412 / 2,000". Unlimited shows no bar. */
 export const LimitBar = ({ label, value }: { label: string; value: LimitUsage }) => {
   const pct = percentUsed(value);
   return (
@@ -54,14 +54,14 @@ export function contributionNotice(usage: Usage): { severity: "warning" | "error
       severity: "error",
       text:
         "Contributions are paused. Your published projects have stopped offering " +
-        "to record. Choose a larger plan, or delete some contributions, to reopen them.",
+        "to record. Choose a larger plan, or delete some media items, to reopen them.",
     };
   }
   if (c.used >= c.limit) {
     return {
       severity: "warning",
       text:
-        `You've reached your plan's ${c.limit.toLocaleString()} contributions. ` +
+        `You've reached your plan's ${c.limit.toLocaleString()} media items. ` +
         `Participants can keep contributing up to ${c.pause_at?.toLocaleString()}, ` +
         "then your projects pause; you can't add more in the admin.",
     };
@@ -81,7 +81,7 @@ const UsageMeter = () => {
 
   return (
     <Stack spacing={1}>
-      <LimitBar label="Contributions (assets and speakers)" value={usage.contributions} />
+      <LimitBar label="Media items (recordings, photos, texts and speakers)" value={usage.contributions} />
       {notice && (
         <Alert severity={notice.severity} sx={{ py: 0 }}>
           {notice.text}

@@ -88,8 +88,8 @@ export function planFeatures(p: PlanData): string[] {
   return [
     p.max_projects === UNLIMITED ? "Unlimited projects" : plural(p.max_projects, "project"),
     p.max_contributions === UNLIMITED
-      ? "Unlimited contributions"
-      : `${plural(p.max_contributions, "contribution")}, across all projects`,
+      ? "Unlimited media items"
+      : `${plural(p.max_contributions, "media item")}, across all projects`,
     p.max_members === UNLIMITED ? "Unlimited team members" : plural(p.max_members, "team member"),
     ...(p.allows_custom_domain ? ["A custom URL for each project"] : []),
     ...(p.allows_custom_css ? ["Custom CSS"] : []),

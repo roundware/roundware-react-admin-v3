@@ -40,7 +40,7 @@ function wouldExceed(plan: PlanData, usage: Usage): string[] {
       over.push(`${used.toLocaleString()} ${what}; ${plan.name} allows ${limit.toLocaleString()}`);
   };
   check(usage.projects.used, plan.max_projects, "projects");
-  check(usage.contributions.used, plan.max_contributions, "contributions");
+  check(usage.contributions.used, plan.max_contributions, "media items");
   check(usage.members.used, plan.max_members, "team members");
   return over;
 }
@@ -103,7 +103,7 @@ const PlanPage = () => {
             title={current ? `${current.name} plan` : "No plan"}
             subheader={
               current
-                ? "Contributions are every asset and every speaker, pooled across all your projects."
+                ? "Media items are every recording, photo, text and speaker, counted across all your projects."
                 : "This organization has no plan, so nothing is limited."
             }
           />
@@ -111,7 +111,7 @@ const PlanPage = () => {
             <CardContent>
               <Stack spacing={2.5}>
                 <LimitBar label="Projects" value={usage.projects} />
-                <LimitBar label="Contributions" value={usage.contributions} />
+                <LimitBar label="Media items" value={usage.contributions} />
                 <LimitBar label="Team members" value={usage.members} />
               </Stack>
             </CardContent>
