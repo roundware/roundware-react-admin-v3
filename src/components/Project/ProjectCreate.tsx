@@ -24,7 +24,6 @@ const PROJECT_LOC_FIELD_MAP: Record<string, string> = {
   sharing_message_loc_admin: "sharing_message",
   out_of_range_message_loc_admin: "out_of_range_message",
   legal_agreement_loc_admin: "legal_agreement",
-  demo_stream_message_loc_admin: "demo_stream_message",
 };
 
 const ProjectCreate = (): JSX.Element => {
@@ -210,15 +209,6 @@ const ProjectCreate = (): JSX.Element => {
           </Grid>
         </Grid>
 
-        <CardBox title="Demo Stream">
-          <BooleanInput source="demo_stream_enabled" />
-          <TextInput source="demo_stream_url" fullWidth />
-          <TranslatableField
-            source="demo_stream_message_loc_admin"
-            fromProject
-            label="Demo Stream Message"
-          />
-        </CardBox>
       </SimpleForm>
     </Create>
   );

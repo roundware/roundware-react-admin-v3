@@ -39,7 +39,6 @@ const PROJECT_LOC_FIELD_MAP: Record<string, string> = {
   sharing_message_loc_admin: "sharing_message",
   out_of_range_message_loc_admin: "out_of_range_message",
   legal_agreement_loc_admin: "legal_agreement",
-  demo_stream_message_loc_admin: "demo_stream_message",
 };
 
 /**
@@ -412,17 +411,6 @@ const ProjectEdit = (): JSX.Element => {
             </CardBox>
           </Grid>
         </Grid>
-
-        <CardBox title="Demo Stream">
-          <BooleanInput source="demo_stream_enabled" />
-          <TextInput source="demo_stream_url" fullWidth />
-          <TranslatableField
-            source="demo_stream_message_loc_admin"
-            multiline
-            fromProject
-            label="Demo Stream Message"
-          />
-        </CardBox>
 
         {/* The author's own Google Analytics (server docs/010): the live web
             app loads Google's script with it; empty, nothing of Google's

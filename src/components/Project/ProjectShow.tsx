@@ -293,20 +293,6 @@ const ProjectShow = (): JSX.Element => {
               </Labeled>
             </Field>
           </Section>
-
-          {/* ---- Demo Stream ---- */}
-          <Section title="Demo Stream">
-            <Field>
-              <Labeled label="Enabled">
-                <BooleanField source="demo_stream_enabled" />
-              </Labeled>
-            </Field>
-            <Field md={8}>
-              <Labeled label="Stream URL">
-                <TextField source="demo_stream_url" emptyText="—" />
-              </Labeled>
-            </Field>
-          </Section>
         </Box>
       </SimpleShowLayout>
     </Show>

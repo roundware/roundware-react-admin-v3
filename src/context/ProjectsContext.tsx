@@ -29,13 +29,10 @@ export interface IProject {
   files_version: string;
   audio_stream_bitrate: string;
   ordering: string;
-  demo_stream_enabled: false;
-  demo_stream_url: string;
   out_of_range_distance: 10000;
   sharing_message: string;
   out_of_range_message: string;
   legal_agreement: string;
-  demo_stream_message: string;
   language_ids: number[];
   /** "standard" | "looping" */
   recording_method?: string;
