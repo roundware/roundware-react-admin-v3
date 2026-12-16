@@ -275,7 +275,7 @@ const ProjectStep: React.FC<ProjectStepProps> = ({ state, dispatch }) => {
             {listening && (
             <Grid size={{ xs: 6, sm: 3 }}>
               <TextField
-                label="Ordering"
+                label="Playback Ordering"
                 select
                 value={project.ordering}
                 onChange={(e) => update({ ordering: e.target.value })}

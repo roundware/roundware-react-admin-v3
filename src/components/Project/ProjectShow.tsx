@@ -209,8 +209,15 @@ const ProjectShow = (): JSX.Element => {
               </Labeled>
             </Field>
             <Field>
-              <Labeled label="Ordering">
-                <TextField source="ordering" />
+              <Labeled label="Playback Ordering">
+                <SelectField
+                  source="ordering"
+                  choices={[
+                    { id: "by_like", name: "By Likes" },
+                    { id: "by_weight", name: "By Weight" },
+                    { id: "random", name: "Random" },
+                  ]}
+                />
               </Labeled>
             </Field>
             <Field>

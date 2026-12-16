@@ -112,6 +112,7 @@ const ProjectCreate = (): JSX.Element => {
           />
           <SelectInput
             source="ordering"
+            label="Playback Ordering"
             validate={required()}
             choices={[
               { id: "by_like", name: "By Likes" },
