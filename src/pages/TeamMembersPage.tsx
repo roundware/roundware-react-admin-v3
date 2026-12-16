@@ -21,7 +21,10 @@ import {
   FormControlLabel,
   FormGroup,
   IconButton,
+  ListItemText,
   MenuItem,
+  Radio,
+  RadioGroup,
   Select,
   SelectChangeEvent,
   Table,
@@ -59,9 +62,27 @@ interface Invitation {
   expires_at: string;
   accepted: boolean;
   invited_by_email: string;
+  project_ids: number[] | null;
 }
 
-const ROLES = ["owner", "admin", "editor", "viewer"];
+// Least to most, as the help site's "Invite your team" lists them.
+const ROLE_INFO: Record<string, { label: string; text: string }> = {
+  viewer: { label: "Viewer", text: "Sees the projects, and changes nothing." },
+  editor: {
+    label: "Editor",
+    text: "Adds and edits contributions, speakers, tags, menus and playback.",
+  },
+  admin: {
+    label: "Admin",
+    text: "Everything in every project, including publishing, and manages the team.",
+  },
+  owner: {
+    label: "Owner",
+    text: "Everything an admin can, and the organization's settings and plan.",
+  },
+};
+const ROLES = Object.keys(ROLE_INFO);
+const roleLabel = (role: string) => ROLE_INFO[role]?.label ?? role;
 
 const TeamMembersPage = (): JSX.Element => {
   const { permissions } = usePermissions();
@@ -74,6 +95,8 @@ const TeamMembersPage = (): JSX.Element => {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("viewer");
+  // null: every project; otherwise the projects ticked.
+  const [inviteProjects, setInviteProjects] = useState<number[] | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [expandedMember, setExpandedMember] = useState<number | null>(null);
 
@@ -177,17 +200,28 @@ const TeamMembersPage = (): JSX.Element => {
     }
   };
 
+  const closeInvite = () => {
+    setInviteOpen(false);
+    setInviteEmail("");
+    setInviteRole("viewer");
+    setInviteProjects(null);
+    setInviteError(null);
+  };
+
   const handleSendInvite = async () => {
     setInviteError(null);
+    const limited = isRestrictableRole(inviteRole) && inviteProjects !== null;
     try {
       await apiFetcher("/invitations/", {
         method: "POST",
-        body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
+        body: JSON.stringify({
+          email: inviteEmail,
+          role: inviteRole,
+          project_ids: limited ? inviteProjects : null,
+        }),
         headers: new Headers({ "Content-Type": "application/json" }),
       });
-      setInviteOpen(false);
-      setInviteEmail("");
-      setInviteRole("viewer");
+      closeInvite();
       loadInvitations();
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to send invitation.";
@@ -263,12 +297,12 @@ const TeamMembersPage = (): JSX.Element => {
                         >
                           {ROLES.map((r) => (
                             <MenuItem key={r} value={r}>
-                              {r}
+                              {roleLabel(r)}
                             </MenuItem>
                           ))}
                         </Select>
                       ) : (
-                        <Chip label={m.role} size="small" />
+                        <Chip label={roleLabel(m.role)} size="small" />
                       )}
                     </TableCell>
                     <TableCell>
@@ -423,6 +457,7 @@ const TeamMembersPage = (): JSX.Element => {
                 <TableRow>
                   <TableCell>Email</TableCell>
                   <TableCell>Role</TableCell>
+                  <TableCell>Projects</TableCell>
                   <TableCell>Sent</TableCell>
                   <TableCell>Invited By</TableCell>
                   <TableCell align="right">Actions</TableCell>
@@ -433,7 +468,14 @@ const TeamMembersPage = (): JSX.Element => {
                   <TableRow key={inv.id}>
                     <TableCell>{inv.email}</TableCell>
                     <TableCell>
-                      <Chip label={inv.role} size="small" />
+                      <Chip label={roleLabel(inv.role)} size="small" />
+                    </TableCell>
+                    <TableCell>
+                      {inv.project_ids === null
+                        ? "All projects"
+                        : inv.project_ids
+                            .map((id) => projects.find((p) => p.id === id)?.name ?? `#${id}`)
+                            .join(", ")}
                     </TableCell>
                     <TableCell>
                       {new Date(inv.created_at).toLocaleDateString()}
@@ -454,7 +496,7 @@ const TeamMembersPage = (): JSX.Element => {
                 ))}
                 {invitations.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} align="center">
+                    <TableCell colSpan={6} align="center">
                       <Typography variant="body2" color="text.secondary">
                         No pending invitations.
                       </Typography>
@@ -468,7 +510,7 @@ const TeamMembersPage = (): JSX.Element => {
       )}
 
       {/* Invite Dialog */}
-      <Dialog open={inviteOpen} onClose={() => setInviteOpen(false)}>
+      <Dialog open={inviteOpen} onClose={closeInvite} fullWidth maxWidth="sm">
         <DialogTitle>Invite Member</DialogTitle>
         <DialogContent>
           {inviteError && (
@@ -485,26 +527,78 @@ const TeamMembersPage = (): JSX.Element => {
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
           />
-          <Select
-            value={inviteRole}
-            onChange={(e: SelectChangeEvent) => setInviteRole(e.target.value)}
+          <TextField
+            select
+            margin="dense"
+            label="Role"
             fullWidth
-            sx={{ mt: 2 }}
+            value={inviteRole}
+            onChange={(e) => setInviteRole(e.target.value)}
+            helperText={ROLE_INFO[inviteRole]?.text}
+            SelectProps={{ renderValue: (v) => roleLabel(v as string) }}
           >
             {ROLES.map((r) => (
               <MenuItem key={r} value={r}>
-                {r}
+                <ListItemText
+                  primary={ROLE_INFO[r].label}
+                  secondary={ROLE_INFO[r].text}
+                  secondaryTypographyProps={{ sx: { whiteSpace: "normal" } }}
+                />
               </MenuItem>
             ))}
-          </Select>
+          </TextField>
+          {isRestrictableRole(inviteRole) && projects.length > 1 && (
+            <Box sx={{ mt: 2 }}>
+              <Typography variant="subtitle2">Projects</Typography>
+              <RadioGroup
+                value={inviteProjects === null ? "all" : "some"}
+                onChange={(e) => setInviteProjects(e.target.value === "all" ? null : [])}
+              >
+                <FormControlLabel value="all" control={<Radio size="small" />} label="All projects" />
+                <FormControlLabel
+                  value="some"
+                  control={<Radio size="small" />}
+                  label="Only these projects:"
+                />
+              </RadioGroup>
+              {inviteProjects !== null && (
+                <FormGroup sx={{ pl: 4 }}>
+                  {projects.map((proj) => (
+                    <FormControlLabel
+                      key={proj.id}
+                      label={proj.name}
+                      control={
+                        <Checkbox
+                          size="small"
+                          checked={inviteProjects.includes(proj.id)}
+                          onChange={() =>
+                            setInviteProjects(
+                              inviteProjects.includes(proj.id)
+                                ? inviteProjects.filter((id) => id !== proj.id)
+                                : [...inviteProjects, proj.id]
+                            )
+                          }
+                        />
+                      }
+                    />
+                  ))}
+                </FormGroup>
+              )}
+            </Box>
+          )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setInviteOpen(false)}>Cancel</Button>
+          <Button onClick={closeInvite}>Cancel</Button>
           <Button
             onClick={handleSendInvite}
             variant="contained"
             startIcon={<Send />}
-            disabled={!inviteEmail}
+            disabled={
+              !inviteEmail ||
+              (isRestrictableRole(inviteRole) &&
+                inviteProjects !== null &&
+                inviteProjects.length === 0)
+            }
           >
             Send Invite
           </Button>
