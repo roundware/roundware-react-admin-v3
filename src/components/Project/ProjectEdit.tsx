@@ -318,10 +318,11 @@ const ProjectEdit = (): JSX.Element => {
           />
           <SelectInput
             source="repeat_mode"
+            label="Repeat Mode"
             validate={required()}
             choices={[
-              { id: "stop", name: "stop" },
-              { id: "continuous", name: "continuous" },
+              { id: "stop", name: "Stop" },
+              { id: "continuous", name: "Continuous" },
             ]}
             fullWidth
             helperText="Behavior after all content in location already played"

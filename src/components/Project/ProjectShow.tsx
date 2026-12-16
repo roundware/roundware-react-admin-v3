@@ -2,6 +2,7 @@ import {
   Show,
   SimpleShowLayout,
   TextField,
+  SelectField,
   NumberField,
   BooleanField,
   ReferenceArrayField,
@@ -214,7 +215,13 @@ const ProjectShow = (): JSX.Element => {
             </Field>
             <Field>
               <Labeled label="Repeat Mode">
-                <TextField source="repeat_mode" />
+                <SelectField
+                  source="repeat_mode"
+                  choices={[
+                    { id: "stop", name: "Stop" },
+                    { id: "continuous", name: "Continuous" },
+                  ]}
+                />
               </Labeled>
             </Field>
             <Field>
