@@ -26,6 +26,7 @@ import {
   getDeployment,
   undeployProject,
 } from "./api";
+import HelpLink from "../../components/common/HelpLink";
 
 interface Props {
   projectId: number;
@@ -214,6 +215,7 @@ const DeployCard: React.FC<Props> = ({ projectId, onChange }) => {
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
           <PublicIcon color="primary" />
           <Typography variant="h6">Web address</Typography>
+          <HelpLink page="testAndLive" />
           {state?.deployed ? (
             <Chip label="Published" color="success" size="small" />
           ) : (

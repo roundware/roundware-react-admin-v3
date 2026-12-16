@@ -12,7 +12,9 @@ import {
 import { useProjects } from "context/ProjectsContext";
 import React, { memo } from "react";
 import { HideOnScroll, usePermissions, UserMenu } from "react-admin";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import HelpLink from "../common/HelpLink";
+import { helpForPath } from "../../utilities/help";
 import { SidebarToggleButton } from "./SidebarToggleButton";
 import TenantSelector from "./TenantSelector";
 interface AppBarProps {
@@ -28,6 +30,8 @@ const AppBar = ({ container = HideOnScroll }: AppBarProps): JSX.Element => {
   const { selectedProject } = useProjects();
 
   const navigate = useNavigate();
+  // Help for whichever page is open (utilities/help.ts).
+  const { pathname } = useLocation();
 
   // User's allowed project IDs from auth (null = unrestricted)
   const allowedProjectIds: number[] | null = permissions?.project_ids ?? null;
@@ -105,6 +109,9 @@ const AppBar = ({ container = HideOnScroll }: AppBarProps): JSX.Element => {
             )}
           </Stack>
           <Stack spacing={1} direction="row" alignItems="center">
+            <Box sx={{ color: "#fff" }}>
+              <HelpLink page={helpForPath(pathname)} label="Help with this page" color="inherit" />
+            </Box>
             <TenantSelector />
             <UserMenu />
           </Stack>

@@ -21,6 +21,7 @@ import {
   updateLiveSite,
 } from "./api";
 import { versionLabel, when } from "./VersionsCard";
+import HelpLink from "../../components/common/HelpLink";
 
 interface Props {
   projectId: number;
@@ -114,6 +115,7 @@ const LiveSiteCard: React.FC<Props> = ({ projectId, refreshKey, onState, onUpdat
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
           <SyncIcon color="primary" />
           <Typography variant="h6">Live site</Typography>
+          <HelpLink page="versions" />
           {state?.has_changes === true && (
             <Chip label="Changes not yet live" color="warning" size="small" />
           )}

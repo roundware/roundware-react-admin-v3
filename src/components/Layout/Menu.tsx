@@ -35,6 +35,7 @@ import {
 import { useProjects } from "../../context/ProjectsContext";
 import SubMenu from "./SubMenu";
 import { PRIVACY_URL, TERMS_URL } from "../common/AgreeToTerms";
+import { helpUrl } from "../../utilities/help";
 
 // ---------------------------------------------------------------------------
 // The sidebar, grouped by what people come to do rather than by how the data
@@ -277,9 +278,13 @@ export const Menu = (props: MenuProps) => {
           );
         })}
       </div>
-      {/* The documents everyone using the admin agreed to (roundware.app). */}
+      {/* The help site, and the documents everyone using the admin agreed
+          to (roundware.app). */}
       {sidebarOpen && (
         <Box sx={{ px: 2, py: 2, mt: 1, fontSize: 12, color: "text.secondary", display: "flex", gap: 1.5 }}>
+          <Link href={helpUrl("home")} target="_blank" rel="noopener" color="inherit" underline="hover">
+            Help
+          </Link>
           <Link href={TERMS_URL} target="_blank" rel="noopener" color="inherit" underline="hover">
             Terms
           </Link>

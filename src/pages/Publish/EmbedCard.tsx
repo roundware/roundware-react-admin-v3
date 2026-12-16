@@ -27,6 +27,7 @@ import {
   embedOptionsFor,
   embedQuery,
 } from "./RecorderOptions";
+import HelpLink from "../../components/common/HelpLink";
 
 interface Props {
   projectId: number;
@@ -156,9 +157,11 @@ const EmbedCard: React.FC<Props> = ({ projectId, liveUrl, testUrl }) => {
       <CardContent>
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
           <CodeIcon color="primary" />
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+          <Typography variant="h6">
             Recording embed
           </Typography>
+          <HelpLink page="embed" />
+          <Box sx={{ flexGrow: 1 }} />
           <Button variant="outlined" size="small" onClick={() => setTrying(true)}>
             Try it
           </Button>

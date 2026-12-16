@@ -35,6 +35,7 @@ import {
   makeVersionLive,
   saveVersion,
 } from "./api";
+import HelpLink from "../../components/common/HelpLink";
 
 /** When something was saved, for the lists on this page. */
 export const when = (iso: string | null) =>
@@ -125,9 +126,11 @@ const VersionsCard: React.FC<Props> = ({ projectId, published, refreshKey, onCha
       <CardContent>
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
           <HistoryIcon color="primary" />
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+          <Typography variant="h6">
             Versions
           </Typography>
+          <HelpLink page="versions" />
+          <Box sx={{ flexGrow: 1 }} />
           <Button
             variant="outlined"
             size="small"

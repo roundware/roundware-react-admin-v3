@@ -12,6 +12,7 @@ import {
     CircularProgress,
     Grid,
     IconButton,
+    Link,
     Paper,
     Popover,
     TextField,
@@ -37,6 +38,7 @@ import {
     googleMapPathToGeoJSONPath,
     polygonToGoogleMapPaths,
 } from "utilities";
+import { helpUrl } from "../../utilities/help";
 interface Props {
   speaker: ISpeaker;
 }
@@ -599,6 +601,15 @@ const SpeakerPolygonsGroup = ({ speaker }: Props): JSX.Element => {
                       }}
                       helperText="Meters (positive integers only)"
                     />
+                    <Link
+                      href={helpUrl("playback")}
+                      target="_blank"
+                      rel="noopener"
+                      variant="body2"
+                      sx={{ display: "block", mt: 1.5 }}
+                    >
+                      How a speaker&apos;s range works
+                    </Link>
                   </Box>
                 </Popover>
               </Grid>

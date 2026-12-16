@@ -27,6 +27,7 @@ import {
   removeCustomDomain,
   setCustomDomain,
 } from "./api";
+import HelpLink from "../../components/common/HelpLink";
 
 interface Props {
   projectId: number;
@@ -100,6 +101,7 @@ const CustomDomainCard: React.FC<Props> = ({ projectId, onChange }) => {
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
           <LanguageIcon color="primary" />
           <Typography variant="h6">Custom URL</Typography>
+          <HelpLink page="customUrl" />
           {!state.allowed ? (
             <Chip label="Paid plans" size="small" />
           ) : state.hostname ? (

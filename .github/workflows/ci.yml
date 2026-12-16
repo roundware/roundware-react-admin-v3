@@ -64,7 +64,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # 22: the help-links check reads a .ts file without building it.
+          node-version: "22"
           cache: npm
 
       - name: Install dependencies
@@ -72,3 +73,8 @@ jobs:
 
       - name: Type check
         run: npm run typecheck
+
+      # Every menu page has a help page chosen (src/utilities/help.ts).
+      # Offline: whether those pages are live is checked by hand.
+      - name: Help links
+        run: npm run check:help -- --offline

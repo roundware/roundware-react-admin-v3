@@ -67,6 +67,7 @@ import {
 } from "./model";
 import { downloadCsvTemplate, downloadExcelTemplate, readSpreadsheet } from "./spreadsheet";
 import { Progress, Run, run } from "./upload";
+import HelpLink from "../common/HelpLink";
 
 const STEPS = ["Choose files", "Add details", "Review", "Upload"];
 const KIND_WORDS = { audio: ["recording", "recordings"], photo: ["photo", "photos"], text: ["text", "texts"] } as const;
@@ -331,7 +332,10 @@ const BulkUpload: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     <>
       <DialogTitle sx={{ pb: 1 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <span>Bulk upload to {project.name}</span>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
+            <span>Bulk upload to {project.name}</span>
+            <HelpLink page="bulkUpload" />
+          </Stack>
           <IconButton aria-label="Close" onClick={close}>
             <CloseIcon />
           </IconButton>

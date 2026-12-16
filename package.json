@@ -70,6 +70,7 @@
         "preview": "vite preview",
         "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
         "typecheck": "tsc --noEmit",
+        "check:help": "node --no-warnings scripts/check-help-links.mjs",
         "deploy": "cp ./build/index.html ./build/200.html && surge ./build dev-roundware-admin.surge.sh"
     },
     "browserslist": {
