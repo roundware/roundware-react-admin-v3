@@ -14,6 +14,7 @@ import {
   TextFields,
   Translate,
   Tune,
+  ReportProblemOutlined,
 } from "@mui/icons-material";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleOutline from "@mui/icons-material/PeopleOutline";
@@ -179,6 +180,8 @@ const GROUPS: Group[] = [
       { key: "all-projects", label: "All Projects", path: "/platform-projects", inProject: false, min: "superuser", icon: <CategoryOutlined /> },
       // Sign-ups at once, the rest in a digest (server docs/026).
       { key: "platform-notifications", label: "Notifications", path: "/platform-notifications", inProject: false, min: "superuser", icon: <NotificationsNone /> },
+      // Over a smaller plan: approve taking projects offline, then deleting (server docs/044).
+      { key: "plan-limits", label: "Plan limits", path: "/plan-limits", inProject: false, min: "superuser", icon: <ReportProblemOutlined /> },
     ],
   },
 ];

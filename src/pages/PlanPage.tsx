@@ -22,9 +22,12 @@ import {
 import { useEffect, useState } from "react";
 import { Title, useNotify, usePermissions } from "react-admin";
 import { contributionNotice, LimitBar, useUsage } from "../components/common/UsageMeter";
+import PlanOverageCard from "./PlanOverageCard";
 import {
+  fetchOverage,
   fetchPlans,
   formatPrice,
+  Overage,
   PlanData,
   planFeatures,
   switchPlan,
@@ -53,11 +56,18 @@ const PlanPage = () => {
   const [plans, setPlans] = useState<PlanData[] | null>(null);
   const [confirming, setConfirming] = useState<PlanData | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [overage, setOverage] = useState<Overage | null>(null);
+
+  const loadOverage = () =>
+    fetchOverage()
+      .then(setOverage)
+      .catch(() => setOverage(null));
 
   useEffect(() => {
     fetchPlans()
       .then(setPlans)
       .catch(() => setPlans([]));
+    loadOverage();
   }, []);
 
   if (!usage || !plans) {
@@ -78,6 +88,7 @@ const PlanPage = () => {
       await switchPlan(plan.id);
       notify(`Switched to ${plan.name}.`, { type: "success" });
       reload();
+      loadOverage();
     } catch (e) {
       notify((e as Error)?.message || "Could not switch plan.", { type: "error" });
     } finally {
@@ -96,6 +107,9 @@ const PlanPage = () => {
       <Title title="Plan" />
 
       <Stack spacing={3}>
+        {overage && (
+          <PlanOverageCard overage={overage} canChoose={canSwitch} onChange={setOverage} />
+        )}
         {notice && <Alert severity={notice.severity}>{notice.text}</Alert>}
 
         <Card>
@@ -195,7 +209,9 @@ const PlanPage = () => {
             ))}
           <Typography variant="body2" sx={{ mt: 2 }}>
             Nothing is deleted, but you won&apos;t be able to add more until you&apos;re back under
-            them, and published projects may pause contributions.
+            them, and published projects may pause contributions. You&apos;ll have 60 days to get
+            back under them; after that, the projects that put you over go offline, and 90 days
+            later they&apos;re deleted.
           </Typography>
         </DialogContent>
         <DialogActions>

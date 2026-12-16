@@ -101,3 +101,62 @@ export function formatPrice(cents: number): { amount: string; period: string } {
   if (cents === 0) return { amount: "$0", period: "forever" };
   return { amount: `$${Math.round(cents / 100)}`, period: "/month" };
 }
+
+// ---------------------------------------------------------------------------
+// Over a smaller plan's limits (server core/overage.py, docs/044): 60 days,
+// then the projects that put it over go offline, then 90 days later they're
+// deleted; each of those two steps only once a superuser approves it.
+// ---------------------------------------------------------------------------
+
+export type OverageState = "grace" | "offline_due" | "offline" | "delete_due" | "ended";
+
+export interface OverageProject {
+  id: number;
+  name: string;
+  /** Its media items: assets and speakers. */
+  media: number;
+  /** Would go offline when the 60 days are up (before then only). */
+  goes_offline: boolean;
+  /** Offline now, because of the plan. */
+  offline: boolean;
+}
+
+export interface Overage {
+  id: number;
+  tenant_id: number;
+  tenant_name: string;
+  tenant_slug: string;
+  plan: string;
+  state: OverageState;
+  started_at: string;
+  /** When the current step falls due: the end of the 60 days, then deletion. */
+  due_at: string;
+  /** What's over, as sentences. */
+  over: string[];
+  keep_project_ids: number[] | null;
+  projects: OverageProject[];
+  offline_at: string | null;
+  offline_approved_by: string;
+  ended_at: string | null;
+  end_reason: string;
+}
+
+export async function fetchOverage(): Promise<Overage | null> {
+  const { json } = await apiFetcher("/billing/overage/");
+  return (json as Overage) ?? null;
+}
+
+export async function keepProjects(projectIds: number[]): Promise<Overage> {
+  const { json } = await apiFetcher("/billing/overage/", {
+    method: "PATCH",
+    body: JSON.stringify({ project_ids: projectIds }),
+    headers: new Headers({ "Content-Type": "application/json" }),
+  });
+  return json as Overage;
+}
+
+export function formatDay(iso: string | null): string {
+  return iso
+    ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+    : "";
+}
